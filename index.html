@@ -67,6 +67,7 @@ a{color:inherit}
 .rg button{font-size:12.5px;font-weight:600;color:var(--mu);padding:7px 13px;border-radius:var(--r-pill);min-height:var(--h-chip)}.rg button.on{background:var(--ink);color:var(--bg)}
 .rg.rgt{flex-wrap:nowrap}.rg.rgt button{flex:1 1 0;padding-left:0;padding-right:0;min-width:0}
 .cab{margin:12px 0 14px}.cab>span{display:block;color:var(--mu);font-size:13px;margin:0 0 6px}
+.cfsw.off{opacity:.55}.cfsw.off input{cursor:default}
 .rg.left button{background:var(--card);border:1px solid var(--ln)}.rg.left button.on{background:var(--ink)}
 .lgd{display:flex;gap:16px;justify-content:center;font-size:12px;color:var(--mu);margin-bottom:18px}.lgd i{display:inline-block;width:16px;height:0;border-top:2.4px solid var(--ac);vertical-align:middle;margin-right:6px}.lgd i.l2{border-top:1.6px dashed var(--mu)}.alw{margin-top:4px;line-height:1.4}.dvmh{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-bottom:4px;font-size:14px}.dvu{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-top:1px solid var(--ln)}.dvu .m{min-width:0}.dvu b.a{white-space:nowrap}.dvmore summary{cursor:pointer;padding:12px 0;font-size:13px}.bkp table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.bkp td,.bkp th{padding:6px 0;border-top:1px solid var(--ln);text-align:left;font-weight:400}.bkp td:not(:first-child),.bkp th:not(:first-child){text-align:right}.bkp th{font-weight:600;border-top:0}#bkf{width:100%;font-size:14px;color:var(--mu)}#bkf::file-selector-button{font:inherit;font-weight:700;color:var(--ink);background:var(--inset);border:1px solid var(--ln);border-radius:var(--r-box);min-height:44px;padding:0 16px;margin-right:12px}.lgd i.l3{border-top:2px dotted var(--s2)}.lgd{flex-wrap:wrap;row-gap:4px}.bmn{margin-top:4px;font-size:12.5px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-bottom:24px}
@@ -504,6 +505,17 @@ if(!rows.length&&!miss)h='<small class="mu">No prices yet.</small>';return h}
 var SRC=null;function iSeries(){var k=sig()+"|"+(acf()||"")+"|"+iD()+"|"+fxNow()+"|"+today();if(!SRC||SRC.k!==k||SRC.st!==ST)SRC={k:k,st:ST,r:iSeries0()};return SRC.r}
 /* real closing prices for money; the job sends them as r when they differ from the dividend-adjusted ones alerts use */
 function histReal(h){return h.r&&h.r.length==h.c.length?h.r:h.c}
+/* each day's own USD to CAD rate for past chart values (Settings, Exchange rate). The last day always uses the rate the totals use */
+function fxHas(){var h=ST&&ST.fxh;return!!(h&&h.d&&h.v&&h.d.length>1&&h.d.length==h.v.length)}
+function fxdOn(){return!!S.fxd&&!(+S.fx>0)&&fxHas()&&!!fxNow()}
+function fxDays(D){if(!fxdOn())return null;var h=ST.fxh,k=0,n=D.length;return D.map(function(d,i){if(i==n-1)return fxNow();while(k<h.d.length-1&&h.d[k+1]<=d)k++;return+h.v[k]})}
+function fxMul(cur,X,i){var d=iD();return cur==d?1:d=="CAD"?X[i]:1/X[i]}
+/* one account's cash on each day, in the shown currency: back from today's balances, undoing what happened later.
+   US stocks are often paid for with Canadian dollars, so a balance that would fall below zero counts as exchanged at that day's rate */
+function fxCash(k,D,X){var R=cfCash([k]),n=D.length,o=new Array(n).fill(0);if(!R.on)return o;var ev=(cfEv(k,1)||[]).slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0}),q=0,c=R.cad,u=R.usd,r=fxNow(),d=iD(),m,
+ fit=function(r){if(u<0){c+=u*r;u=0}if(c<0&&u>0){m=Math.min(u,-c/r);u-=m;c+=m*r}};fit(r);
+ for(var i=n-1;i>=0;i--){o[i]=d=="CAD"?c+u*X[i]:c/X[i]+u;if(i){var z=false;while(q<ev.length&&ev[q].d>D[i-1]){if(ev[q].c=="USD")u-=ev[q].v;else c-=ev[q].v;q++;z=true}if(z)fit(X[i])}}return o}
+function benCur(sy){return/\.(TO|V|CN|NE)$/i.test(sy)||/^\^(GSPTSE|TX)/i.test(sy)?"CAD":"USD"}
 function iSeries0(){var items=[],miss=[],fxMiss=false;
 S.t.forEach(function(t){var p=pv(t);if(!(p.trades&&p.trades.length))return;var sym=t.sym.toUpperCase(),sy=ST&&ST.symbols&&ST.symbols[sym],hh=sy&&sy.hist;if(!hh||!hh.d||!hh.d.length){miss.push(sym);return}
 var c=pcalc(p),qc=quoteCur(t),u=p.cur||"USD";if(icv(1,qc)==null||icv(1,u)==null){fxMiss=true;return}
@@ -512,35 +524,36 @@ items.push({sym:sym,hh:hh,spl:spl,rows:c.rows.filter(function(r){return !r.bad})
 if(!items.length)return{miss:miss,fxMiss:fxMiss,D:[]};
 var first=null;items.forEach(function(it){it.rows.forEach(function(r){if(!first||r.t.date<first)first=r.t.date})});
 var set={};items.forEach(function(it){it.hh.d.forEach(function(d){set[d]=1})});var D=Object.keys(set).sort().filter(function(d){return d>=first});
-if(D.length<3)return{miss:miss,fxMiss:fxMiss,D:[]};
+if(D.length<3)return{miss:miss,fxMiss:fxMiss,D:[]};var X=fxDays(D);
 items.forEach(function(it){var n=D.length,px=new Array(n),sh=new Array(n),j=0,last=null,k=0,cur=0;
 var rw=histReal(it.hh),pa=new Array(n),idx={};it.hh.d.forEach(function(d,i){idx[d]=i});
 var pre=null;for(var i=0;i<it.hh.d.length;i++){if(it.hh.d[i]<first)pre=i;else break}last=pre;
-for(var i=0;i<n;i++){if(idx[D[i]]!=null)last=idx[D[i]];px[i]=last==null?null:rw[last];pa[i]=last==null?null:it.hh.c[last];while(k<it.rows.length&&(it.rows[k].t.date<=D[i]||i==n-1)){cur=it.rows[k].sh;k++}var fa=1;it.spl.forEach(function(x){if(x.d>D[i]&&i<n-1)fa*=x.q});sh[i]=cur*fa}it.px=px;it.pa=pa;it.sh=sh});
-var V=[],C=[],R=[],G=[],cash=0;
-var fl=[];items.forEach(function(it){it.rows.forEach(function(r){var di=0;while(di<D.length-1&&D[di]<r.t.date)di++;fl.push({i:di,v:(r.t.side=="buy"?1:-1)*r.amt*it.fu})})});
-D.forEach(function(d,i){var v=0,g=0,pv=0;items.forEach(function(it){if(it.px[i]!=null)v+=it.sh[i]*it.px[i]*it.f;if(i>0&&it.px[i]!=null&&it.px[i-1]!=null){pv+=it.sh[i-1]*it.px[i-1]*it.f;g+=it.sh[i-1]*it.px[i-1]*(it.pa[i]/it.pa[i-1]-1)*it.f}});
-fl.forEach(function(f){if(f.i==i)cash+=f.v});V.push(v);C.push(cash);G.push(g);R.push(pv>0?g/pv:null)});
-var BS=[];S.benches.forEach(function(sy){var bn=benData(sy);if(bn&&bn.d&&bn.c&&bn.d.length>3&&bn.d.length==bn.c.length){var q=bnCalc(bn,D,fl);if(q)BS.push({sym:sy,B:q.B,bp:q.bp})}});var B=BS.length?BS[0].B:null;
-return{D:D,V:V,C:C,R:R,G:G,B:B,bp:BS.length?BS[0].bp:null,bs:BS,miss:miss,fxMiss:fxMiss,fl:fl,it:items}}
+for(var i=0;i<n;i++){if(idx[D[i]]!=null)last=idx[D[i]];px[i]=last==null?null:rw[last];pa[i]=last==null?null:it.hh.c[last];while(k<it.rows.length&&(it.rows[k].t.date<=D[i]||i==n-1)){cur=it.rows[k].sh;k++}var fa=1;it.spl.forEach(function(x){if(x.d>D[i]&&i<n-1)fa*=x.q});sh[i]=cur*fa}it.F=D.map(function(d,i){return X?fxMul(it.qc,X,i):it.f});it.px=px;it.pa=pa;it.sh=sh});
+var V=[],C=[],R=[],G=[],Y=[],cash=0,cay=0;
+var fl=[];items.forEach(function(it){it.rows.forEach(function(r){var di=0;while(di<D.length-1&&D[di]<r.t.date)di++;var sv=(r.t.side=="buy"?1:-1)*r.amt;fl.push({i:di,v:sv*it.fu,y:X?sv*fxMul(it.u,X,di):sv*it.fu})})});
+D.forEach(function(d,i){var v=0,g=0,pv=0;items.forEach(function(it){if(it.px[i]!=null)v+=it.sh[i]*it.px[i]*it.F[i];if(i>0&&it.px[i]!=null&&it.px[i-1]!=null){pv+=it.sh[i-1]*it.px[i-1]*it.F[i-1];g+=it.sh[i-1]*it.px[i-1]*(it.pa[i]/it.pa[i-1]*it.F[i]-it.F[i-1])}});
+fl.forEach(function(f){if(f.i==i){cash+=f.v;cay+=f.y}});V.push(v);C.push(cash);Y.push(cay);G.push(g);R.push(pv>0?g/pv:null)});
+var BS=[];S.benches.forEach(function(sy){var bn=benData(sy);if(bn&&bn.d&&bn.c&&bn.d.length>3&&bn.d.length==bn.c.length){var q=bnCalc(bn,D,fl,X,benCur(sy));if(q)BS.push({sym:sy,B:q.B,bp:q.bp})}});var B=BS.length?BS[0].B:null;
+return{D:D,V:V,C:C,R:R,G:G,B:B,bp:BS.length?BS[0].bp:null,bs:BS,miss:miss,fxMiss:fxMiss,fl:fl,it:items,X:X,Y:X?Y:null}}
 /* ---------- compare to funds / indexes (up to 4 lines on the Portfolio chart) ---------- */
 function benFix(){var a=Array.isArray(S.benches)?S.benches:(S.bench?[S.bench]:[]),seen={};S.benches=a.map(function(x){return String(x||"").toUpperCase().trim()}).filter(function(x){if(!/^[A-Z0-9.^=-]{1,15}$/.test(x)||seen[x])return false;seen[x]=1;return true}).slice(0,4);S.bench=S.benches[0]||""}
 function benData(sy){var st=ST||{},a=st.benches||[];for(var i=0;i<a.length;i++)if(a[i]&&a[i].sym==sy)return a[i];if(st.bench&&st.bench.sym==sy)return st.bench;return null}
-function bnCalc(bn,D,fl){var bi={},bp=[],lp=null,q0=0;bn.d.forEach(function(d,k){bi[d]=bn.c[k]});
+function bnCalc(bn,D,fl,X,cur){var bi={},bp=[],lp=null,q0=0;bn.d.forEach(function(d,k){bi[d]=bn.c[k]});
  for(;q0<bn.d.length;q0++){if(bn.d[q0]<D[0])lp=bn.c[q0];else break}
  for(var bk=0;bk<D.length;bk++){if(bi[D[bk]]!=null)lp=bi[D[bk]];bp.push(lp)}
- var f0=bp.findIndex(function(x){return x>0});if(f0<0)return null;for(var bk=0;bk<f0;bk++)bp[bk]=bp[f0];var un=0,B=[];for(var bk=0;bk<D.length;bk++){fl.forEach(function(f){if(f.i==bk)un+=f.v/bp[bk]});B.push(un*bp[bk])}return{B:B,bp:bp}}
+ var f0=bp.findIndex(function(x){return x>0});if(f0<0)return null;for(var bk=0;bk<f0;bk++)bp[bk]=bp[f0];if(X)bp=bp.map(function(p,i){return p*fxMul(cur,X,i)});var un=0,B=[];for(var bk=0;bk<D.length;bk++){fl.forEach(function(f){if(f.i==bk)un+=f.y/bp[bk]});B.push(un*bp[bk])}return{B:B,bp:bp}}
 /* Portfolio chart on deposits: value includes cash, "money you put in" follows deposits and withdrawals on their dates */
 function iDepSeries(SR){if(!SR||!SR.D.length||!cfInc())return SR;var KS=cfScope(),CFC=cfCash(KS),CFP=cfPut(KS);
  if(!CFC.on||CFP.miss)return SR;if(CFP.n<1){var q=Object.assign({},SR);q.nodep=true;return q}
- var fl=[],base=0,ev=[];
- KS.forEach(function(k){var o=cfR(k);o.fl.forEach(function(f){var v=cfV(f);if(!v||!f.d)return;var x=cfDisp(v,f.c,f.fx);if(x!=null)fl.push({d:f.d,x:x})});
+ var fl=[],base=0,ev=[],X=SR.X,cx=[];
+ KS.forEach(function(k){var o=cfR(k);o.fl.forEach(function(f){var v=cfV(f);if(!v||!f.d)return;var x=cfDisp(v,f.c,f.fx);if(x!=null)fl.push({d:f.d,x:x,c:f.c,v:v,r:f.c=="USD"&&+f.fx>0})});
   var cd=o.nw?(o.fl.map(function(f){return f.d}).filter(Boolean).sort()[0]||""):o.cash.d;
-  if(cd){base+=(cfDisp(+o.cash.c||0,"CAD","")||0)+(cfDisp(+o.cash.u||0,"USD","")||0);(cfEv(k,1)||[]).forEach(function(e){var x=cfDisp(e.v,e.c,"");if(x==null)return;if(!o.nw&&e.d<=cd&&!e.a)base-=x; /* cash was right on that date, so work back from it for earlier days */ev.push({d:e.d,x:x})})}});
- var D=SR.D,n=D.length,V=[],C=[],ci=new Array(n);fl.forEach(function(f){var di=0;while(di<n-1&&D[di]<f.d)di++;f.i=di});
- D.forEach(function(d,i){var c=0,h=base;fl.forEach(function(f){if(f.d<=d||i==n-1)c+=f.x});ev.forEach(function(e){if(e.d<=d||i==n-1)h+=e.x});C.push(c);V.push(SR.V[i]+h)});
- var BS2=(SR.bs||[]).map(function(b){var un=0,BB=[];for(var i=0;i<n;i++){fl.forEach(function(f){if(f.i==i)un+=f.x/b.bp[i]});BB.push(un*b.bp[i])}return{sym:b.sym,B:BB,bp:b.bp}}),B=BS2.length?BS2[0].B:null;
- return{D:D,V:V,C:C,R:SR.R,G:SR.G,B:B,bs:BS2,bp:SR.bp,miss:SR.miss,fxMiss:SR.fxMiss,fl:SR.fl,dep:true}}
+  if(cd&&X)fxCash(k,SR.D,X).forEach(function(v,i){cx[i]=(cx[i]||0)+v});
+  else if(cd){base+=(cfDisp(+o.cash.c||0,"CAD","")||0)+(cfDisp(+o.cash.u||0,"USD","")||0);(cfEv(k,1)||[]).forEach(function(e){var x=cfDisp(e.v,e.c,"");if(x==null)return;if(!o.nw&&e.d<=cd&&!e.a)base-=x; /* cash was right on that date, so work back from it for earlier days */ev.push({d:e.d,x:x})})}});
+ var D=SR.D,n=D.length,V=[],C=[],ci=new Array(n),Y=X?[]:null;fl.forEach(function(f){var di=0;while(di<n-1&&D[di]<f.d)di++;f.i=di;f.y=X&&!f.r?f.v*fxMul(f.c=="USD"?"USD":"CAD",X,di):f.x});
+ D.forEach(function(d,i){var c=0,h=base,y=0;fl.forEach(function(f){if(f.d<=d||i==n-1){c+=f.x;y+=f.y}});ev.forEach(function(e){if(e.d<=d||i==n-1)h+=e.x});if(X){h=cx[i]||0;Y.push(y)}C.push(c);V.push(SR.V[i]+h)});
+ var BS2=(SR.bs||[]).map(function(b){var un=0,BB=[];for(var i=0;i<n;i++){fl.forEach(function(f){if(f.i==i)un+=f.y/b.bp[i]});BB.push(un*b.bp[i])}return{sym:b.sym,B:BB,bp:b.bp}}),B=BS2.length?BS2[0].B:null;
+ return{D:D,V:V,C:C,R:SR.R,G:SR.G,B:B,bs:BS2,bp:SR.bp,miss:SR.miss,fxMiss:SR.fxMiss,fl:SR.fl,dep:true,X:X,Y:Y}}
 var IMO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function iFd(d){var x=new Date(d+"T00:00:00");return IMO[x.getMonth()]+" "+x.getDate()+", "+x.getFullYear()}
 function iChip(c,t){return'<span class="ich '+c+'">'+t+'</span>'}
@@ -764,7 +777,7 @@ function alertList(){var o=[];S.t.forEach(function(t){if(!t.en)return;var sy=t.s
 var CHM=ls("pmB-chm")==="d"?"d":"p";function chSw(){var nx=CHM=="p"?"d":"p";return'<span class="chs" role="button" tabindex="0" data-chm="'+nx+'" aria-label="Show change as percent or dollars. Showing '+(CHM=="p"?"percent":"dollars")+'. Tap to switch."><button type="button" tabindex="-1" aria-hidden="true" class="'+(CHM=="p"?"on":"")+'">%</button><button type="button" tabindex="-1" aria-hidden="true" class="'+(CHM=="d"?"on":"")+'">$</button></span>'}
 var HIDV=ls("pmB-hv")==="1",EYE1='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE0='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5.6 19 2 12 2 12a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg>',DOTV="••••••";
 var RGS=[["1M",21],["3M",63],["6M",126],["YTD",-1],["1Y",252],["All",0]];
-function rangeSlice(SR){var N=SR.D.length,n=RNG=="All"?N:RNG=="YTD"?SR.D.filter(function(d){return d.slice(0,4)==SR.D[N-1].slice(0,4)}).length+1:Math.min(N,RGS.filter(function(r){return r[0]==RNG})[0][1]),i0=Math.max(0,N-n);return{z:i0==0,D:SR.D.slice(i0),v:SR.V.slice(i0),c:SR.C.slice(i0),b:SR.B?SR.B.slice(i0):null,bs:(SR.bs||[]).map(function(b){return{sym:b.sym,B:b.B.slice(i0)}})}}
+function rangeSlice(SR){var N=SR.D.length,n=RNG=="All"?N:RNG=="YTD"?SR.D.filter(function(d){return d.slice(0,4)==SR.D[N-1].slice(0,4)}).length+1:Math.min(N,RGS.filter(function(r){return r[0]==RNG})[0][1]),i0=Math.max(0,N-n);return{z:i0==0,D:SR.D.slice(i0),v:SR.V.slice(i0),c:SR.C.slice(i0),y:(SR.Y||SR.C).slice(i0),x:!!SR.X,b:SR.B?SR.B.slice(i0):null,bs:(SR.bs||[]).map(function(b){return{sym:b.sym,B:b.B.slice(i0)}})}}
 function rbAll(r){return(r.bs||[]).reduce(function(a,b){return a.concat(b.B)},[])}
 var BCOL=["var(--s2)","var(--s3)","var(--s4)","var(--s5)"];
 var CMPO=false,CMPL=[["XEQT.TO","XEQT"],["VEQT.TO","VEQT"],["VFV.TO","VFV"],["ZSP.TO","ZSP"],["SPY","SPY"],["QQQ","QQQ"],["VT","VT"],["^GSPC","S&P 500"],["^GSPTSE","TSX"],["^IXIC","Nasdaq"]];
@@ -785,7 +798,7 @@ function chartHtml(SR){if(!SR.D.length)return'<div class="note">'+(SR.miss.lengt
  return'<div class="chart" id="chart">'+s+'</div><div class="read" id="read"></div><div class="'+rgCl()+'">'+RGS.map(function(g){return'<button data-rg="'+g[0]+'" aria-pressed="'+(g[0]==RNG)+'" class="'+(g[0]==RNG?"on":"")+'">'+g[0]+'</button>'}).join("")+'</div>'+tmBtn()+'<div class="lgd"><span><i class="l1"></i>'+(SR.dep?"Value with cash":"Market value")+'</span><span><i class="l2"></i>Money you put in</span>'+r.bs.map(function(b,k){return'<span><i class="l3" style="border-top-color:'+BCOL[k]+'"></i>'+esc(cmpLab(b.sym))+'</span>'}).join("")+'</div>'+(SR.nodep?'<p class="mu sm" style="margin:6px 0 0;text-align:center">Money you put in comes from your buys and sells. Add deposits in Settings to use those instead.</p>':"")+cmpHtml()}
 function wireChart(SR){var ch=$("chart");if(!ch||!SR.D.length)return;chartFit();var r=rangeSlice(SR),all=r.v.concat(r.c,rbAll(r)),mn=Math.min.apply(0,all),mx=Math.max.apply(0,all),Hh=150,n=r.D.length;
  var pfY=function(q){return Hh-16-(q-mn)/((mx-mn)||1)*(Hh-40)+8},pfS={v:mpRs(r.v.map(pfY),MPM),c:mpRs(r.c.map(pfY),MPM),b:r.b?mpRs(r.b.map(pfY),MPM):null};r.bs.forEach(function(b,k){if(k)pfS['b'+k]=mpRs(b.B.map(pfY),MPM)});if(MPNEXT&&PMS&&!RM())mpPf(PMS,pfS,ch,Hh);MPNEXT=false;PMS=pfS;
- var gain=r.z?r.v[n-1]-r.c[n-1]:(r.v[n-1]-r.v[0])-(r.c[n-1]-r.c[0]);function rest(){$("xl").style.display="none";$("xd").style.display="none";$("read").innerHTML='Gain over this range: <b class="'+sev(gain)+'">'+(HIDV?DOTV:sg$(gain))+'</b> <span class="mu">(not counting money you added or took out)</span>'+r.bs.map(function(b,k){var bg=(b.B[n-1]-b.B[0])-(r.c[n-1]-r.c[0]);return'<div class="bmn mu">'+esc(cmpLab(b.sym))+" gain "+(HIDV?DOTV:sg$(bg))+" · you are "+(HIDV?"":(gain>=bg?"ahead by ":"behind by "))+(HIDV?DOTV:i$(Math.abs(gain-bg)))+(k==r.bs.length-1?' <span class="mu">(same deposits and dates, ignores currency moves)</span>':"")+'</div>'}).join("")}
+ var gain=r.z?r.v[n-1]-r.c[n-1]:(r.v[n-1]-r.v[0])-(r.y[n-1]-r.y[0]);function rest(){$("xl").style.display="none";$("xd").style.display="none";$("read").innerHTML='Gain over this range: <b class="'+sev(gain)+'">'+(HIDV?DOTV:sg$(gain))+'</b> <span class="mu">(not counting money you added or took out)</span>'+r.bs.map(function(b,k){var bg=(b.B[n-1]-b.B[0])-(r.y[n-1]-r.y[0]);return'<div class="bmn mu">'+esc(cmpLab(b.sym))+" gain "+(HIDV?DOTV:sg$(bg))+" · you are "+(HIDV?"":(gain>=bg?"ahead by ":"behind by "))+(HIDV?DOTV:i$(Math.abs(gain-bg)))+(k==r.bs.length-1?' <span class="mu">(same deposits and dates, '+(r.x?"includes":"ignores")+' currency moves)</span>':"")+'</div>'}).join("")}
  function mv(e){var rc=ch.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((e.clientX-rc.left)/rc.width*(n-1)))),x=i/(n-1)*420,y=Hh-16-(r.v[i]-mn)/((mx-mn)||1)*(Hh-40)+8,xl=$("xl");xl.setAttribute("x1",x);xl.setAttribute("x2",x);xl.style.display="";var d=$("xd");d.style.display="";d.style.left=(i/(n-1)*100)+"%";d.style.top=(y/Hh*100)+"%";
   $("read").innerHTML=iFd(r.D[i])+" · <b>"+(HIDV?DOTV:i$(r.v[i]))+"</b> <span class='mu'>· put in "+(HIDV?DOTV:i$(r.c[i]))+r.bs.map(function(b){return" · "+esc(cmpLab(b.sym))+" "+(HIDV?DOTV:i$(b.B[i]))}).join("")+"</span>"}
  ch.onpointermove=mv;ch.onpointerdown=mv;ch.onpointerleave=rest;rest()}
@@ -1524,13 +1537,13 @@ function tmBtn(){return'<div class="tmw"><button type="button" class="tmb" data-
 function tmOpen(){var A=iSeries(),B=iDepSeries(A);if(!A.it||A.D.length<3){toast("Not enough history yet.");return}
  var D=A.D,L=D.length-1,ix=function(d){var i=0;while(i<L&&D[i]<d)i++;return i},mk=[],fst=null,best=function(a,f){var b=-1;a.forEach(function(v,i){if(v!=null&&(b<0||f(v,a[b])))b=i});return b};
  var IT=A.it.map(function(it){it.rows.forEach(function(r){if(r.split)return;var t=r.t;if(!fst||t.date<fst)fst=t.date;mk.push({i:ix(t.date),s:it.sym,b:t.side=="buy",n:+t.sh,px:+t.px,c:t.cur||it.u,d:t.date,note:t.note||""})});
-  return{s:it.sym,px:it.px,sh:it.sh,f:it.f,c:it.qc,d0:it.rows.length?it.rows[0].t.date:"",q:D.map(function(d,i){return i==L?1:it.spl.reduce(function(a,x){return x.d>d?a*x.q:a},1)})}}).sort(function(a,b){return b.sh[L]*b.px[L]*b.f-a.sh[L]*a.px[L]*a.f});
+  return{s:it.sym,px:it.px,sh:it.sh,f:it.f,F:it.F,c:it.qc,d0:it.rows.length?it.rows[0].t.date:"",q:D.map(function(d,i){return i==L?1:it.spl.reduce(function(a,x){return x.d>d?a*x.q:a},1)})}}).sort(function(a,b){return b.sh[L]*b.px[L]*b.f-a.sh[L]*a.px[L]*a.f});
  mk.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});var J=[[fst>=D[0]?"First buy":"Earliest day",0]],yr=evAdd(D[L],-365),add=function(n,i){if(i>=0)J.push([n,i])};
  add("Best day",best(A.R,function(a,b){return a>b}));add("Worst day",best(A.R,function(a,b){return a<b}));add("Highest value",best(B.V,function(a,b){return a>b}));if(D[0]<yr)add("A year ago",ix(yr));add("Latest",L);
- var top=1;IT.forEach(function(x){x.sh.forEach(function(q,i){top=Math.max(top,q*(x.px[i]||0)*x.f)})});TMS={A:A,B:B,D:D,L:L,IT:IT,mk:mk,J:J,top:top,i:D[0]<yr?ix(yr):Math.round(L/2),r:0};
+ var top=1;IT.forEach(function(x){x.sh.forEach(function(q,i){top=Math.max(top,q*(x.px[i]||0)*x.F[i])})});TMS={A:A,B:B,D:D,L:L,IT:IT,mk:mk,J:J,top:top,i:D[0]<yr?ix(yr):Math.round(L/2),r:0};
  var fx=IT.some(function(x){return x.c!=iD()});
  ovOpen("time","Time machine","Drag across the chart to see "+(acf()?esc(acf()):"your portfolio")+" as it was.",'<div id="tmt"></div><div id="tmc" class="tmc" tabindex="0" role="slider" aria-label="Day" aria-valuemin="0" aria-valuemax="'+L+'"></div><div class="tml mu"><span><i class="l1"></i>'+(B.dep?"Value with cash":"Value")+'</span><span><i class="l2"></i>Money put in</span><span><b class="up">\u25b2</b> Buy</span><span><b class="dn">\u25bc</b> Sell</span></div><div id="tmn"></div><div class="tmp"><button type="button" class="rpb" id="tmpl" data-ov="tmp"></button><div class="chips tmj" role="group" aria-label="Jump to">'+J.map(function(j){return'<button type="button" class="chip" data-ov="tmj|'+j[1]+'">'+j[0]+'</button>'}).join("")+'</div></div>'+
-  '<h3 class="ovh">What you held <span class="mu" id="tmk"></span></h3><div id="tmh">'+IT.map(function(x){return'<div class="tmr">'+ixIc(x.s)+'<div class="ixm"><div class="ixt"><b>'+esc(strip(x.s))+'</b><b class="tma"></b></div><span class="mu"></span><div class="tmg"><i></i></div></div></div>'}).join("")+'</div><div id="tmf"></div><p class="mu sm jrf">Uses the same sums as your Portfolio chart. Past values use real closing prices. '+(fx?"Older days use today\u2019s exchange rate, because the app keeps only the current one. ":"")+'It goes back as far as your saved prices, two years at most.</p>');
+  '<h3 class="ovh">What you held <span class="mu" id="tmk"></span></h3><div id="tmh">'+IT.map(function(x){return'<div class="tmr">'+ixIc(x.s)+'<div class="ixm"><div class="ixt"><b>'+esc(strip(x.s))+'</b><b class="tma"></b></div><span class="mu"></span><div class="tmg"><i></i></div></div></div>'}).join("")+'</div><div id="tmf"></div><p class="mu sm jrf">Uses the same sums as your Portfolio chart. Past values use real closing prices. '+(fx?(A.X?"Each day uses its own exchange rate. ":"Every day uses today\u2019s exchange rate."+(fxHas()&&!(+S.fx>0)?" You can change that in Settings, under Exchange rate. ":" ")):"")+'It goes back as far as your saved prices, two years at most.</p>');
  tmDraw();tmPb();
  var c=$("tmc"),mv=function(e){var r=c.getBoundingClientRect();tmStop();tmMove(Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*TMS.L))},on=0;
  c.onpointerdown=function(e){on=1;try{c.setPointerCapture(e.pointerId)}catch(x){}mv(e)};c.onpointermove=function(e){if(on)mv(e)};c.onpointerup=c.onpointercancel=function(){on=0};
@@ -1543,12 +1556,12 @@ function tmMove(i){if(!TMS||!$("tmc"))return;i=TMS.i=Math.max(0,Math.min(TMS.L,i
  $("tmt").innerHTML='<div class="mu"><b>'+dt+'</b></div><div class="brn">'+hv(i$(v))+'</div><span class="pill '+(g>=0?"u":"d")+'">'+(g>=0?"\u25b2 ":"\u25bc ")+hv(i$(Math.abs(g)))+(g>=0?" gain":" loss")+' by then</span>';
  T.mk.forEach(function(m){if(m.d<=d||i==T.L){if(m.b)nb++;else ns++}var a=Math.abs(m.i-i);if(a<=2&&(!near||a<=Math.abs(near.i-i)))near=m});
  $("tmn").innerHTML=near?'<b class="'+(near.b?"up":"dn")+'">'+(near.b?"\u25b2 Bought":"\u25bc Sold")+'</b> '+esc(n4(near.n)+" "+strip(near.s))+" at "+mny(near.px,near.c)+" on "+esc(iFd(near.d))+(near.note?'<span class="jrq">'+esc(near.note)+'</span>':""):i>0&&T.A.R[i]!=null?'That day: <b class="'+sev(T.A.G[i])+'">'+hv(sg$(T.A.G[i]))+" ("+ovPct(T.A.R[i]*100,2)+")</b>":"";
- [].forEach.call($("tmh").children,function(e,k){var x=T.IT[k],q=x.sh[i],P=x.px[i],m=q*(P||0)*x.f,h=q>1e-9;if(h)held++;e.classList.toggle("off",!h);e.querySelector(".tma").textContent=h?hv(i$(m)):"";e.querySelector(".ixm>.mu").textContent=h?n4(q/x.q[i])+" sh"+(P==null?", no price yet":" \u00b7 "+mny(P*x.q[i],x.c)):x.d0<=d?"Sold by then":"Not held yet";e.querySelector("i").style.transform="scaleX("+(m/T.top).toFixed(4)+")"});
+ [].forEach.call($("tmh").children,function(e,k){var x=T.IT[k],q=x.sh[i],P=x.px[i],m=q*(P||0)*x.F[i],h=q>1e-9;if(h)held++;e.classList.toggle("off",!h);e.querySelector(".tma").textContent=h?hv(i$(m)):"";e.querySelector(".ixm>.mu").textContent=h?n4(q/x.q[i])+" sh"+(P==null?", no price yet":" \u00b7 "+mny(P*x.q[i],x.c)):x.d0<=d?"Sold by then":"Not held yet";e.querySelector("i").style.transform="scaleX("+(m/T.top).toFixed(4)+")"});
  $("tmk").textContent=held+(held==1?" stock, ":" stocks, ")+nb+(nb==1?" buy":" buys")+(ns?" and "+ns+(ns==1?" sale":" sales"):"")+" so far";
  var o='<h3 class="ovh">If you had stopped here <span class="ich tmhs">Hindsight</span></h3>';
  if(i==T.L)o+='<p class="mu">Go back to an earlier day to compare what you did next with leaving everything alone.</p>';
  else if(!held)o+='<p class="mu">You held no stocks that day, so there is nothing to compare.</p>';
- else{var A=T.A,real=A.V[T.L]-A.C[T.L]-(A.V[i]-A.C[i]),st=T.IT.reduce(function(a,x){return a+(x.px[i]==null?0:x.sh[i]*(x.px[T.L]-x.px[i])*x.f)},0),mx=Math.max(Math.abs(real),Math.abs(st),1),bar=function(t,z){return'<div class="tms"><div class="ixt"><span>'+t+'</span><b class="'+sev(z)+'">'+hv(sg$(z))+'</b></div><div class="tmg"><i style="transform:scaleX('+(Math.abs(z)/mx).toFixed(4)+');background:var(--'+(z<0?"dn":"up")+')"></i></div></div>'};
+ else{var A=T.A,Ay=A.Y||A.C,real=A.V[T.L]-Ay[T.L]-(A.V[i]-Ay[i]),st=T.IT.reduce(function(a,x){return a+(x.px[i]==null?0:x.sh[i]*(x.px[T.L]*x.F[T.L]-x.px[i]*x.F[i]))},0),mx=Math.max(Math.abs(real),Math.abs(st),1),bar=function(t,z){return'<div class="tms"><div class="ixt"><span>'+t+'</span><b class="'+sev(z)+'">'+hv(sg$(z))+'</b></div><div class="tmg"><i style="transform:scaleX('+(Math.abs(z)/mx).toFixed(4)+');background:var(--'+(z<0?"dn":"up")+')"></i></div></div>'};
   o+='<p class="mu">Gain on your stocks from '+esc(iFd(d))+" to "+esc(iFd(T.D[T.L]))+'.</p>'+bar("With the trades you made",real)+bar("Same shares, no more trades",st)+'<p class="mu sm">Later buys used extra money, so a bigger number is not always a better choice. The first line counts commissions. Dividends and tax are left out of both.</p>'}
  $("tmf").innerHTML=o;var c=$("tmc");c.setAttribute("aria-valuenow",i);c.setAttribute("aria-valuetext",dt+(HIDV?"":", "+i$(v)));
  document.querySelectorAll(".tmj .chip").forEach(function(b){var on=b.dataset.ov=="tmj|"+i;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})}
@@ -1673,7 +1686,10 @@ function sxAct(v){var a=v.split("|"),sc=$("sheet2").scrollTop;
  SXC=null;openSettings();$("sheet2").scrollTop=sc;render();pillUI()}
 function fxLive(){return ST&&+ST.fx>0?ST.fx:null}
 function fxTxt(){var l=fxLive();return+S.fx>0?"Using your rate"+(l?" (live: "+l+")":""):l?"Using the live rate ("+l+")":fxNow()?"No live rate in the last check. Using the last one seen ("+fxNow()+")":"No live rate yet. Type one."}
-function fxCard(){var l=fxLive();return'<div class="card"><h2>Exchange rate</h2><p class="mu sm">Canadian dollars for 1 US dollar. Leave it empty to use the live rate, or type your own to fix it.</p>'+FL("CAD per 1 USD",IN('data-fxin="1" inputmode="decimal"',S.fx!==""&&S.fx!=null?S.fx:"","number",'placeholder="'+(l||"live rate")+'"'))+'<p class="mu sm" id="fxn" style="margin:8px 0 0">'+esc(fxTxt())+'</p>'+(+S.fx>0?'<button class="btn g wide" data-fxx="live">Go back to the live rate</button>':"")+'</div>'}
+function fxdNote(){return+S.fx>0?"Your own rate above is used for every day. Go back to the live rate to use this.":!fxHas()?"Past rates are not here yet. They arrive with the next stock-alerts run.":"Past days use the USD to CAD rate from that day. Turn this off to use today\u2019s rate for every day."}
+function fxdRow(){var no=+S.fx>0||!fxHas();return'<div class="cfs"><label class="cfsw'+(no?" off":"")+'" id="fxdl"><span>Use each day\u2019s rate on charts<div class="mu sm" id="fxdn">'+fxdNote()+'</div></span><input type="checkbox" data-fxd="1"'+(S.fxd?" checked":"")+(no?" disabled":"")+' aria-describedby="fxdn"></label></div>'}
+function fxdUp(){var l=$("fxdl");if(!l)return;var no=+S.fx>0||!fxHas();l.classList.toggle("off",no);l.querySelector("input").disabled=no;$("fxdn").textContent=fxdNote()}
+function fxCard(){var l=fxLive();return'<div class="card"><h2>Exchange rate</h2><p class="mu sm">Canadian dollars for 1 US dollar. Leave it empty to use the live rate, or type your own to fix it.</p>'+FL("CAD per 1 USD",IN('data-fxin="1" inputmode="decimal"',S.fx!==""&&S.fx!=null?S.fx:"","number",'placeholder="'+(l||"live rate")+'"'))+'<p class="mu sm" id="fxn" style="margin:8px 0 0">'+esc(fxTxt())+'</p>'+(+S.fx>0?'<button class="btn g wide" data-fxx="live">Go back to the live rate</button>':"")+fxdRow()+'</div>'}
 var HCC=false,HCC_t=0;
 function alWhy(x){var o=[];if(x.why&&x.why.length)x.why.forEach(function(w){if(w&&w.t)o.push((w.t==x.name?"":esc(w.t)+": ")+(w.now!=null?"now "+fmtn(w.now)+(w.lim!=null?" against "+fmtn(w.lim):""):esc(w.t)))});
  if(x.prev!=null&&x.price!=null){var pc=x.pct!=null?x.pct:(x.price/x.prev-1)*100;o.push("Yesterday's close "+fmtn(x.prev)+" ("+(pc>=0?"+":"-")+Math.abs(pc).toFixed(1)+"% since)")}
@@ -1697,7 +1713,7 @@ document.addEventListener("click",function(e){var nb=e.target.closest("[data-nfx
  if(d.cfa){cfAct(d.cfa);return}if(d.sx){sxAct(d.sx);return}if(d.wx){wxAct(d.wx);return}if(d.hcl){if(!HCC){HCC=true;render();clearTimeout(HCC_t);HCC_t=setTimeout(function(){HCC=false;render()},4000);return}HCC=false;S.hcl=new Date().toISOString();render();pillUI();return}
  if(d.fxx){S.fx="";var sc=$("sheet2").scrollTop;openSettings();$("sheet2").scrollTop=sc;render();pillUI()}});
 document.addEventListener("keydown",function(e){if(e.key!="Enter")return;var t=e.target;if(t&&t.id=="wsym"){e.preventDefault();wxAct("add")}else if(t&&t.id=="wcnew"){e.preventDefault();wxAct("cadd")}else if(t&&t.id=="stknew"){e.preventDefault();sxAct("add")}});
-var FXT=0;document.addEventListener("input",function(e){var el=e.target;if(el.dataset&&el.dataset.fxin){S.fx=el.value;var n=$("fxn");if(n)n.textContent=fxTxt();pillUI();clearTimeout(FXT);FXT=setTimeout(render,300)}});
+var FXT=0;document.addEventListener("input",function(e){var el=e.target;if(el.dataset&&el.dataset.fxin){S.fx=el.value;var n=$("fxn");if(n)n.textContent=fxTxt();fxdUp();pillUI();clearTimeout(FXT);FXT=setTimeout(render,300)}});
 document.addEventListener("change",function(e){var el=e.target,d=el.dataset||{};
  if(cfChange(el))return;
  if(d.sxen!==undefined){var t=S.t[+d.sxen];if(t){t.en=el.checked;render();pillUI()}}
@@ -1794,25 +1810,26 @@ function cfChange(el){var d=el.dataset,val=el.type=="checkbox"?el.checked:el.val
  if(d.cfo){var p4=d.cfo.split("|"),k4=cfKeys()[+p4[0]];if(k4===undefined)return;cfW(k4).ops[p4[1]]=!!val;cfRedo();return true}
  if(d.cfm){var p5=d.cfm.split("|"),k5=cfKeys()[+p5[0]];if(k5===undefined)return;cfW(k5).nw=p5[1]=="n";cfRedo();return true}
  if(d.cfy){var p6=d.cfy.split("|"),q6=caList(cfKeys()[+p6[0]])[+p6[1]];if(!q6)return;if(val)delete q6.x.ca;else q6.x.ca=1;cfRedo();return true}
+ if(d.fxd){if(val)S.fxd=true;else delete S.fxd;cfRedo();return true}
  if(d.cfi){S.cfIncl=!!val;cfRedo();return true}}
 
 /* ===== cash-only accounts ===== */
 function cfSeries(keys){var fl=[],as="",ev=[],base=[];
- keys.forEach(function(k){var o=cfR(k);o.fl.forEach(function(f){var v=cfV(f);if(!v||!f.d)return;var x=cfDisp(v,f.c,f.fx);if(x!=null)fl.push({d:f.d,x:x})});
-  var cd=o.nw?(o.fl.map(function(f){return f.d}).filter(Boolean).sort()[0]||""):o.cash.d;if(cd){if(!as||cd<as)as=cd;var e=cfEv(k)||[],b=(cfDisp(+o.cash.c||0,"CAD","")||0)+(cfDisp(+o.cash.u||0,"USD","")||0);base.push({d:cd,x:b});e.forEach(function(q){var x=cfDisp(q.v,q.c,"");if(x!=null)ev.push({d:q.d,x:x})})}});
+ keys.forEach(function(k){var o=cfR(k);o.fl.forEach(function(f){var v=cfV(f);if(!v||!f.d)return;var x=cfDisp(v,f.c,f.fx);if(x!=null)fl.push({d:f.d,x:x,c:f.c,v:v,r:f.c=="USD"&&+f.fx>0})});
+  var cd=o.nw?(o.fl.map(function(f){return f.d}).filter(Boolean).sort()[0]||""):o.cash.d;if(cd){if(!as||cd<as)as=cd;var e=cfEv(k)||[],b=(cfDisp(+o.cash.c||0,"CAD","")||0)+(cfDisp(+o.cash.u||0,"USD","")||0);base.push({d:cd,x:b,k:k});e.forEach(function(q){var x=cfDisp(q.v,q.c,"");if(x!=null)ev.push({d:q.d,x:x})})}});
  var st=as;fl.forEach(function(f){if(!st||f.d<st)st=f.d});if(!st)return null;
  var td=today(),D=[],d0=new Date(st+"T00:00:00Z"),d1=new Date(td+"T00:00:00Z"),days=Math.round((d1-d0)/864e5),step=days>1500?7:1;
  for(var i=0;i<=days;i+=step){D.push(new Date(d0.getTime()+i*864e5).toISOString().slice(0,10))}if(D[D.length-1]!==td)D.push(td);
- var V=[],C=[];D.forEach(function(d){var c=0;fl.forEach(function(f){if(f.d<=d)c+=f.x});C.push(c);
-  if(!as||d<as){V.push(null);return}var v=0;base.forEach(function(b){if(b.d<=d)v+=b.x});ev.forEach(function(q){if(q.d<=d)v+=q.x});V.push(v)});
- return{D:D,V:V,C:C,as:as,miss:[]}}
+ var V=[],C=[],X=fxDays(D),Y=X?[]:null;if(X){base.forEach(function(b){b.o=fxCash(b.k,D,X)});fl.forEach(function(f){var i=0;while(i<D.length-1&&D[i]<f.d)i++;f.y=f.r?f.x:f.v*fxMul(f.c=="USD"?"USD":"CAD",X,i)})}D.forEach(function(d,i){var c=0,y=0;fl.forEach(function(f){if(f.d<=d){c+=f.x;y+=f.y}});C.push(c);if(X)Y.push(y);
+  if(!as||d<as){V.push(null);return}var v=0;base.forEach(function(b){if(b.d<=d)v+=X?b.o[i]:b.x});if(!X)ev.forEach(function(q){if(q.d<=d)v+=q.x});V.push(v)});
+ return{D:D,V:V,C:C,Y:Y,X:X,as:as,miss:[]}}
 function cfChartHtml(CS){if(CS.D.length<2)return'<div class="note">Add a deposit to see a chart.</div>';
  var r=rangeSlice(CS),W=420,Hh=150,n=r.D.length,all=r.v.filter(function(x){return x!=null}).concat(r.c),mn=Math.min.apply(0,all),mx=Math.max.apply(0,all),X=function(i){return i/(n-1)*W},Y=function(v){return Hh-16-(v-mn)/((mx-mn)||1)*(Hh-40)+8};
  var first=r.v.findIndex(function(x){return x!=null}),vp="",cp="";r.v.forEach(function(q,i){if(q!=null)vp+=(vp?"L":"M")+X(i).toFixed(1)+" "+Y(q).toFixed(1)});r.c.forEach(function(q,i){cp+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(q).toFixed(1)});
  var s='<svg viewBox="0 0 '+W+" "+Hh+'" role="img" aria-label="Cash over time" preserveAspectRatio="none"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ac)" stop-opacity=".28"/><stop offset="1" stop-color="var(--ac)" stop-opacity="0"/></linearGradient></defs>'+(first>=0?'<path d="'+vp+"L"+W+" "+Hh+"L"+X(first).toFixed(1)+" "+Hh+'Z" fill="url(#gg)"/>':"")+'<path d="'+cp+'" fill="none" stroke="var(--mu)" stroke-width="1.4" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>'+(first>=0?'<path d="'+vp+'" fill="none" stroke="var(--ac)" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>':"")+(first>0?'<line x1="'+X(first).toFixed(1)+'" x2="'+X(first).toFixed(1)+'" y1="6" y2="'+Hh+'" stroke="var(--mu)" stroke-dasharray="2 3" opacity=".6" vector-effect="non-scaling-stroke"/>':"")+'<line id="xl" y1="6" y2="'+Hh+'" stroke="var(--mu)" vector-effect="non-scaling-stroke" style="display:none"/></svg><span id="xd" class="dot" style="display:none"></span>';
  return'<div class="chart" id="chart">'+s+'</div><div class="read" id="read"></div><div class="'+rgCl()+'">'+RGS.map(function(g){return'<button data-rg="'+g[0]+'" aria-pressed="'+(g[0]==RNG)+'" class="'+(g[0]==RNG?"on":"")+'">'+g[0]+'</button>'}).join("")+'</div><div class="lgd"><span><i class="l1"></i>Cash</span><span><i class="l2"></i>Money you put in</span></div>'}
 function cfWire(CS){var ch=$("chart");if(!ch||CS.D.length<2)return;chartFit();var r=rangeSlice(CS),n=r.D.length,all=r.v.filter(function(x){return x!=null}).concat(r.c),mn=Math.min.apply(0,all),mx=Math.max.apply(0,all),Hh=150,first=r.v.findIndex(function(x){return x!=null});
- function rest(){$("xl").style.display="none";$("xd").style.display="none";var h;if(first>0||first<0)h="Cash history starts on <b>"+esc(iFd(CS.as))+"</b>, the date you gave for your cash. <span class=\"mu\">Deposits go back further.</span>";else{var g=(r.v[n-1]-r.v[0])-(r.c[n-1]-r.c[0]);h='Gain over this range: <b class="'+sev(g)+'">'+(HIDV?DOTV:sg$(g))+'</b> <span class="mu">(not counting money you added or took out)</span>'}$("read").innerHTML=h}
+ function rest(){$("xl").style.display="none";$("xd").style.display="none";var h;if(first>0||first<0)h="Cash history starts on <b>"+esc(iFd(CS.as))+"</b>, the date you gave for your cash. <span class=\"mu\">Deposits go back further.</span>";else{var g=(r.v[n-1]-r.v[0])-(r.y[n-1]-r.y[0]);h='Gain over this range: <b class="'+sev(g)+'">'+(HIDV?DOTV:sg$(g))+'</b> <span class="mu">(not counting money you added or took out)</span>'}$("read").innerHTML=h}
  function mv(e){var rc=ch.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((e.clientX-rc.left)/rc.width*(n-1)))),x=i/(n-1)*420,v=r.v[i],y=Hh-16-((v==null?r.c[i]:v)-mn)/((mx-mn)||1)*(Hh-40)+8,xl=$("xl");xl.setAttribute("x1",x);xl.setAttribute("x2",x);xl.style.display="";var d=$("xd");d.style.display="";d.style.left=(i/(n-1)*100)+"%";d.style.top=(y/Hh*100)+"%";
   $("read").innerHTML=iFd(r.D[i])+" · "+(v==null?"<span class='mu'>cash not known</span>":"<b>"+(HIDV?DOTV:i$(v))+"</b>")+" <span class='mu'>· put in "+(HIDV?DOTV:i$(r.c[i]))+"</span>"}
  ch.onpointermove=mv;ch.onpointerdown=mv;ch.onpointerleave=rest;rest()}
@@ -2093,7 +2110,7 @@ document.addEventListener("click",function(e){var m=e.target.closest&&e.target.c
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pinchg]");if(!b)return;e.preventDefault();pinPad(pinAskStep("Change PIN","Enter your current PIN.",function(){return{next:pinNewStep(function(){toast("PIN changed.")})}}),pinUI,pinUI)});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hv]");if(!b||!HIDV||!pinOn())return;e.stopImmediatePropagation();e.preventDefault();pinAsk(pinUnhide)},true);
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-26 16:52";
+var APPV="2026-12-26 18:39";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+APPV+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 var UPC=null,UPT=0;function updTxt(f){if(f||!UPC||Date.now()-UPT>6e4){UPT=Date.now();UPC=fetch(location.pathname+"?c="+UPT,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()});UPC.catch(function(){UPC=null})}return UPC}
 function updCheck(f){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
