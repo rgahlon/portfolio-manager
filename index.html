@@ -2241,7 +2241,7 @@ document.addEventListener("click",function(e){var m=e.target.closest&&e.target.c
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pinchg]");if(!b)return;e.preventDefault();pinPad(pinAskStep("Change PIN","Enter your current PIN.",function(){return{next:pinNewStep(function(){toast("PIN changed.")})}}),pinUI,pinUI)});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hv]");if(!b||!HIDV||!pinOn())return;e.stopImmediatePropagation();e.preventDefault();pinAsk(pinUnhide)},true);
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-27 01:15";
+var APPV="2026-12-27 02:30";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+APPV+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 var UPC=null,UPT=0;function updTxt(f){if(f||!UPC||Date.now()-UPT>6e4){UPT=Date.now();UPC=fetch(location.pathname+"?c="+UPT,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()});UPC.catch(function(){UPC=null})}return UPC}
 function updCheck(f){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
@@ -2266,7 +2266,7 @@ gload2();var cb=cacheBoot();render();if(cb)badgeUpd();if(ready())loadAll(cb);
 const css=document.createElement("style");css.textContent=`html.ink *,html.ink *::before,html.ink *::after{transition:none!important}
 html.ink::view-transition-group(root),html.ink::view-transition-image-pair(root),html.ink::view-transition-old(root),html.ink::view-transition-new(root){animation:none}
 html.ink::view-transition-old(root),html.ink::view-transition-new(root){mix-blend-mode:normal}
-html.ink::view-transition-new(root){clip-path:circle(0 at 0 0);z-index:2}`;document.head.append(css);
+html.ink::view-transition-new(root){clip-path:circle(0 at 0 0);z-index:2;zoom:calc(1/var(--tz,1));width:100%;height:100%}`;document.head.append(css);
 const MS=1250,FR=Math.round(MS*.12),TAU=Math.PI*2,cl=t=>Math.max(0,Math.min(1,t)),sm=t=>t*t*(3-2*t);
 // Liquid ink. A height map says how far the ink is from every point; drops are blended into it, so they
 // neck, merge and get swallowed like real liquid. Each frame is the outline of that map, traced and rounded.
@@ -2300,10 +2300,13 @@ let busy=false,next=null;const calm=()=>matchMedia("(prefers-reduced-motion:redu
  make=b=>{const n=plan(b);while(!n.K){const r=n.g.next();if(r.done)n.K=r.value}return n.K},
  idle=window.requestIdleCallback||(f=>setTimeout(f,30)),
  ahead=()=>{const b=document.getElementById("thm");if(!b||busy||document.hidden||document.body.classList.contains("lock")||!document.startViewTransition||calm()||b.getBoundingClientRect().bottom<0)return;const n=plan(b),go=()=>{if(busy||next!=n||n.K)return;const r=n.g.next();if(r.done)n.K=r.value;else idle(go)};idle(go)};
+// if the ink layer still has its own scale, its reported width gives it away: scale the outlines to match
+const fit=K=>{let f=1;try{const w=getComputedStyle(document.documentElement,"::view-transition-new(root)").width;if(/px$/.test(w))f=parseFloat(w)/innerWidth}catch(e){}
+ window.inkFit=f;if(!(f>.5&&f<2)||Math.abs(f-1)<.02)return K;return K.map(k=>({offset:k.offset,clipPath:k.clipPath.replace(/-?\d+(?:\.\d+)?/g,n=>Math.round(n*f*10)/10)}))};
 let st=0;addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(ahead,250)},{passive:true});
 window.inkSwitch=(btn,change)=>{const H=document.documentElement;if(busy)return;if(!document.startViewTransition||calm()){change();return}
  busy=true;const K=make(btn);next=null;H.classList.add("ink");
- const v=document.startViewTransition(change);v.ready.then(()=>{H.animate(K,{duration:MS*(window.inkSlow||1),easing:"linear",fill:"both",pseudoElement:"::view-transition-new(root)"})}).catch(()=>{});
+ const v=document.startViewTransition(change);v.ready.then(()=>{H.animate(fit(K),{duration:MS*(window.inkSlow||1),easing:"linear",fill:"both",pseudoElement:"::view-transition-new(root)"})}).catch(()=>{});
  const end=()=>{H.classList.remove("ink");busy=false;setTimeout(ahead,150)};v.finished.then(end,end)};
 setTimeout(ahead,1800);addEventListener("resize",()=>setTimeout(ahead,300));document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#thm");if(b&&!busy&&document.startViewTransition&&!calm())make(b)},true);
 }
