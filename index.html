@@ -378,6 +378,9 @@ html[data-bl="1"] .pgl{background:linear-gradient(180deg,color-mix(in srgb,var(-
 .bgo>.bgpw{position:sticky;top:-14px;z-index:3;margin:0 -18px;padding:0 18px 4px;background:var(--card)}.bgo .bgp{touch-action:none}.bgo fieldset{border:0;margin:0;padding:0;min-width:0}.bgo fieldset:disabled{opacity:.4}.bgo .bgl{font-size:14px;font-weight:500;color:var(--mu);margin:12px 0 7px}.bgo .seg.full{margin:0}.bgo .seg.full button{font-size:13px;line-height:1.15}
 .bgw{display:flex;justify-content:space-between;margin-top:8px}.bgw button{flex:1;max-width:48px;height:44px;display:grid;place-items:center}.bgw i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 22%,transparent)}.bgw .on i{outline:2px solid var(--ink);outline-offset:3px}
 .bgx{margin:9px 0 0;font-size:13px;color:var(--mu)}.bgq{display:block;width:100%;min-height:46px;margin:16px 0 2px;border-radius:14px;border:1px solid var(--ln);font-size:14px;font-weight:600}.bgq[disabled]{color:var(--mu);font-weight:500;cursor:default}
+/* sideways button rows fade out at the edge where there is more (fdUp sets --fl and --fr) */
+.fdx{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent)}
+.tqs .tqk{padding:2px 18px 12px}
 /* strength sliders */
 .bgp{position:relative;overflow:hidden;isolation:isolate;border-radius:14px;padding:12px 14px 14px;margin-bottom:10px;background:color-mix(in srgb,var(--gl) calc(13% * var(--gk)),var(--bg));border:1px solid var(--ln)}.bgs .row{font-size:14px}.bgs .row label{font-weight:500;color:var(--mu)}.bgs output{font-size:15px!important}.bgs .bgr{position:relative}.bgs .bgt{position:absolute;top:33px;width:2px;height:7px;margin-left:-1px;border-radius:1px;background:var(--mu);pointer-events:none}
 
@@ -2337,7 +2340,7 @@ document.addEventListener("click",function(e){var m=e.target.closest&&e.target.c
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pinchg]");if(!b)return;e.preventDefault();pinPad(pinAskStep("Change PIN","Enter your current PIN.",function(){return{next:pinNewStep(function(){toast("PIN changed.")})}}),pinUI,pinUI)});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hv]");if(!b||!HIDV||!pinOn())return;e.stopImmediatePropagation();e.preventDefault();pinAsk(pinUnhide)},true);
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-27 15:15";
+var APPV="2026-12-27 16:03";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+vTm(APPV)+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 var UPC=null,UPT=0;function updTxt(f){if(f||!UPC||Date.now()-UPT>6e4){UPT=Date.now();UPC=fetch(location.pathname+"?c="+UPT,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()});UPC.catch(function(){UPC=null})}return UPC}
 function updCheck(f){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
@@ -2434,6 +2437,13 @@ function blUI(){grSet();blVal();blDirty();var e=$("bgsv");if(e)e.textContent=bgS
  document.addEventListener("pointerup",function(e){if(moVal().tap=="fast"&&at(e))BLB=2},true);
  document.addEventListener("pointerdown",function(e){go(e,e.clientX,e.clientY)},true);document.addEventListener("pointermove",function(e){if(e.buttons)go(e,e.clientX,e.clientY)},true);
  document.addEventListener("touchmove",function(e){if(e.touches[0])go(e,e.touches[0].clientX,e.touches[0].clientY)},{passive:true,capture:true})})();
+/* ===== edge fade on rows of buttons that scroll sideways ===== */
+var FDS=".itp,.tqk,#dwsp,.wic,.tmj",FDR=0;
+function fdOne(e){var m=e.scrollWidth-e.clientWidth,x=Math.max(0,Math.min(m,e.scrollLeft)),on=m>1,l=on&&!e.classList.contains("tmj")?Math.min(44,x):0,r=on?Math.min(44,m-x):0;if(e.classList.contains("fdx")!=on)e.classList.toggle("fdx",on);e.style.setProperty("--fl",l.toFixed(1)+"px");e.style.setProperty("--fr",r.toFixed(1)+"px")}
+function fdUp(){FDR=0;[].forEach.call(document.querySelectorAll(FDS),fdOne)}
+function fdGo(){if(!FDR)FDR=requestAnimationFrame(fdUp)}
+document.addEventListener("scroll",function(e){if(e.target.matches&&e.target.matches(FDS))fdOne(e.target)},{capture:true,passive:true});
+window.addEventListener("resize",fdGo);if(window.MutationObserver)new MutationObserver(fdGo).observe(document.body,{childList:true,subtree:true});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fdGo);fdGo();
 function bgCard(){setTimeout(blUI,0);return'<div class="card"><h2>Background settings</h2>'+bgPv()+'<div class="bgb"><button type="button" data-ov="grain"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="6" r="1.6"/><circle cx="12" cy="4" r="1.6"/><circle cx="19" cy="7" r="1.6"/><circle cx="8" cy="12" r="1.6"/><circle cx="16" cy="13" r="1.6"/><circle cx="5" cy="18" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="19" cy="19" r="1.6"/></svg><span>Grain<small id="bgg">'+bgGrT()+'</small></span></button><button type="button" data-ov="motion"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8c3-3.500 6-3.500 9 0s6 3.500 9 0M3 16c3-3.500 6-3.500 9 0s6 3.500 9 0"/></svg><span>Motion<small id="bgm">'+bgMoT()+'</small></span></button></div></div>'}
 function spCard(){return cmCard("spl","Opening animation",'<input type="checkbox" role="switch" data-spl="1"'+(ls("pmB-sp")==="0"?"":" checked")+'>',"Plays about 2 seconds each time you open the app from the Home Screen. Tap the screen to skip it.")}
 function bdCard(){return cmCard("bdg","Alert count on the app icon",'<input type="checkbox" role="switch" data-bdg="1"'+(ls(BDK)=="1"?" checked":"")+'>',"Shows how many alerts are true right now. Updates each time you open the app. iOS asks to allow notifications first.")}
