@@ -436,6 +436,9 @@ html:root .tqs .fld input{font-size:15px!important}
 html:root .pinsh{border-radius:var(--r-card) var(--r-card) 0 0;padding-top:18px}
 html:root .pinsh h3{font-size:17px}
 html:root .pins{font-size:13px}
+/* the arrow turns while the section moves */
+.owd summary::after,.cdet>summary::after{transition:transform .28s cubic-bezier(.32,.72,0,1),margin .28s cubic-bezier(.32,.72,0,1)!important}
+.owd.clx summary::after{transform:rotate(45deg)!important;margin-top:-3px!important}.cdet.clx>summary::after{transform:rotate(45deg)!important;margin-top:-4px!important}
 </style></head><body>
 <script>
 /* ===== opening animation (cold start from the Home Screen) ===== */
@@ -2461,8 +2464,47 @@ document.addEventListener("change",function(e){var el=e.target;if(!el||!el.hasAt
 document.addEventListener("click",function(e){var m=e.target.closest&&e.target.closest("[data-cmk]");if(!m)return;var o=m.getAttribute("aria-expanded")!="true";CMO[m.dataset.cmk]=o;m.setAttribute("aria-expanded",String(o));var b=m.nextElementSibling;if(b)b.classList.toggle("open",o)});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pinchg]");if(!b)return;e.preventDefault();pinPad(pinAskStep("Change PIN","Enter your current PIN.",function(){return{next:pinNewStep(function(){toast("PIN changed.")})}}),pinUI,pinUI)});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hv]");if(!b||!HIDV||!pinOn())return;e.stopImmediatePropagation();e.preventDefault();pinAsk(pinUnhide)},true);
+/* ===== every section that folds glides open and shut. Safari has no interpolate-size, so the height is measured and animated here ===== */
+(function(){var doc=document;
+function dur(h){return Math.round(Math.max(260,Math.min(380,240+h*.14)))}
+function ez(){return"cubic-bezier(.32,.72,0,1)"}
+function off(){return RM()||!doc.body.animate}
+/* layout height with fractions, whatever the text size zoom does to rectangles */
+function H(e){var r=e.getBoundingClientRect().height,t=e.offsetHeight,z=parseFloat(doc.documentElement.style.zoom)||1;return t&&Math.abs(r/t-z)<Math.abs(r/t-1)?r/z:r}
+/* room a holder takes, counting the margin that leaks out under it */
+function V(p){var n=p.nextElementSibling;if(!n||!n.offsetHeight||p.id!="aeb")return H(p);var z=p.getBoundingClientRect().height/H(p)||1;return(n.getBoundingClientRect().top-p.getBoundingClientRect().top)/z}
+function run(e,from,to,fade,done){var d=dur(Math.abs(to-from));if(e._cl)e._cl();e.style.overflowY="clip";var A=[e.animate([{height:from+"px"},{height:to+"px"}],{duration:d,easing:ez(),fill:"both"})];
+ fade.forEach(function(x){if(x.animate)A.push(x.animate(to>from?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration:d*(to>from?.9:.6),easing:"ease-out",fill:"both"}))});
+ var over=false,end=function(){if(over)return;over=true;clearTimeout(t);e._cl=null;if(done)done();A.forEach(function(a){a.cancel()});e.style.overflowY=""},t=setTimeout(end,d+60);A[0].onfinish=end;
+ e._cl=function(){over=true;clearTimeout(t);A.forEach(function(a){a.cancel()});e._cl=null}}
+/* sections the browser folds: Settings rows, More about this position, Show all months */
+doc.addEventListener("click",function(ev){var s=ev.target.closest&&ev.target.closest("summary"),d=s&&s.parentNode;if(!d||d.tagName!="DETAILS"||off())return;ev.preventDefault();
+ var h=H(d),shut=d.open&&!d.classList.contains("clx"),b=[].filter.call(d.children,function(x){return x!=s});
+ if(d._cl)d._cl();if(d.dataset.cd)OPS[d.dataset.cd]=!shut;else if(d.classList.contains("owd"))OWO=!shut;if(shut){d.open=false;var c=H(d);d.open=true;d.classList.add("clx");run(d,h,c,b,function(){d.open=false;d.classList.remove("clx")})}
+ else{d.classList.remove("clx");d.open=true;run(d,h,H(d),b)}},true);
+/* sections the app redraws: find the same button afterwards and glide what came or went */
+var L=[['[data-ch="o"]',".indw"],["[data-nfx]",".nfb"],['[data-ae="more"]',"#aeb"],['[data-ix^="bo|"]',null],["[data-nam]","rows"],['[data-ov="all"]',"rows"]];
+function key(b){var a=["ch","nfx","ae","ix","nam","ov"].filter(function(k){return b.dataset[k]!=null})[0];return"[data-"+a+"="+JSON.stringify(b.dataset[a])+"]"}
+function parts(b,w){var l=[],n;if(w=="rows"){for(n=b.previousElementSibling;n;n=n.previousElementSibling)l.unshift(n);return l}
+ if(!w){n=b.nextElementSibling;return n&&n.classList.contains("cbx")?[n]:[]}
+ if(w==".indw"){n=b.nextElementSibling;return n&&n.classList.contains("gp")?[n]:[]}
+ var c=b.closest(w);for(n=b;n.parentNode!=c;)n=n.parentNode;while(n=n.nextElementSibling)l.push(n);return l}
+function box(l,at,before){var x=doc.createElement("div");x.style.display="flow-root";at.parentNode.insertBefore(x,before?at:at.nextSibling);l.forEach(function(n){x.appendChild(n)});return x}
+function open(l,at,before){if(!l.length)return;var p=l[0].parentNode,h1=V(p),x=box(l,at,before);x.style.display="none";var h=h1-V(p);x.style.display="flow-root";run(x,0,h,[x],function(){while(x.firstChild)x.parentNode.insertBefore(x.firstChild,x);x.remove()})}
+function shut(l,at,before,h){if(!l.length)return;l.forEach(function(n){n.removeAttribute("id");n.querySelectorAll("[id]").forEach(function(q){q.removeAttribute("id")})});var x=box(l,at,before);x.inert=true;x.setAttribute("aria-hidden","true");run(x,h,0,[x],function(){x.remove()})}
+function top(b,w){if(!w||w=="rows")return b;var c=b.closest(w),n=b;while(n.parentNode!=c)n=n.parentNode;return n}
+function room(l){var p=l[0].parentNode,h=V(p),v=l.map(function(n){var d=n.style.display;n.style.display="none";return d});h-=V(p);l.forEach(function(n,i){n.style.display=v[i]});return h}
+doc.addEventListener("click",function(ev){var b=null,w;if(off()||!ev.target.closest)return;L.some(function(x){b=ev.target.closest(x[0]);w=x[1];return b});if(!b)return;
+ var k=key(b),was=parts(b,w),n0=was.length,rows=w=="rows",hs=0,old=null;if(!rows&&n0)hs=room(was);if(!rows&&!w&&!n0){old=doc.querySelector("#ov .cbx")}
+ var ob=old&&old.previousElementSibling,ok=ob&&key(ob),oh=old&&room([old]),extra=null;
+ if(rows){extra=was.map(function(n){return H(n)})}
+ requestAnimationFrame(function(){var q=doc.querySelector(k);if(!q)return;var now=parts(q,w),t=top(q,w);
+  if(rows){if(now.length>n0)open(now.slice(n0),q,true);else if(now.length<n0){var g=was.slice(now.length);shut(g,q,true,extra.slice(now.length).reduce(function(a,c){return a+c},0))}return}
+  if(now.length&&!n0){open(now,t);if(old){var oq=doc.querySelector(ok);if(oq&&!parts(oq,w).length)shut([old],oq,false,oh)}}else if(!now.length&&n0)shut(was,t,false,hs);
+  var v=q.querySelector(".chv");if(v&&v.animate)v.animate([{transform:now.length?"rotate(45deg) translate(-2px,-2px)":"rotate(-135deg) translate(-1px,-1px)"},{transform:getComputedStyle(v).transform}],{duration:dur(120),easing:ez()})})},true);
+})();
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-27 22:20";
+var APPV="2026-12-27 23:23";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+vTm(APPV)+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 var UPC=null,UPT=0;function updTxt(f){if(f||!UPC||Date.now()-UPT>6e4){UPT=Date.now();UPC=fetch(location.pathname+"?c="+UPT,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()});UPC.catch(function(){UPC=null})}return UPC}
 function updCheck(f){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
