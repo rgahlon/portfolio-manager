@@ -381,6 +381,9 @@ html[data-bl="1"] .pgl{background:linear-gradient(180deg,color-mix(in srgb,var(-
 /* sideways button rows fade out at the edge where there is more (fdUp sets --fl and --fr) */
 .fdx{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent)}
 .tqs .tqk{padding:2px 18px 12px}
+/* Portfolio value: currency letters stacked in front, digits that roll (odPass) */
+.bgv .bn{white-space:nowrap}.cst{display:inline-block;position:relative;width:.27em;height:.76em;margin-right:.09em;vertical-align:-.03em;overflow:hidden;color:var(--acw,var(--ac));font-weight:700}.cst>s{position:absolute;left:0;right:0;height:33.4%;text-decoration:none}.cst>s:nth-child(2){top:33.3%}.cst>s:nth-child(3){top:66.6%}.cst q{quotes:none;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.29em;line-height:1;letter-spacing:0}
+.odc{display:inline-block;position:relative;white-space:pre}.odc>i{font-style:normal;visibility:hidden}.odc>b{font-weight:inherit;position:absolute;left:0;top:0;will-change:transform}.odc.mv{-webkit-mask-image:linear-gradient(transparent 2%,#000 24%,#000 80%,transparent 98%);mask-image:linear-gradient(transparent 2%,#000 24%,#000 80%,transparent 98%)}.odc.sm{font-size:.5em;color:var(--mu);font-weight:500}
 /* strength sliders */
 .bgp{position:relative;overflow:hidden;isolation:isolate;border-radius:14px;padding:12px 14px 14px;margin-bottom:10px;background:color-mix(in srgb,var(--gl) calc(13% * var(--gk)),var(--bg));border:1px solid var(--ln)}.bgs .row{font-size:14px}.bgs .row label{font-weight:500;color:var(--mu)}.bgs output{font-size:15px!important}.bgs .bgr{position:relative}.bgs .bgt{position:absolute;top:33px;width:2px;height:7px;margin-left:-1px;border-radius:1px;background:var(--mu);pointer-events:none}
 
@@ -903,7 +906,7 @@ function viewPortfolio(){var H=iHold();if(!H.length){var CO=cfOnly();if(CO)retur
  var SR=iDepSeries(iSeries()),put=SR.D.length?SR.C[SR.C.length-1]:H.reduce(function(a,h){var c=icv(h.c.acb,h.u);return a+(c||0)},0),DV=iDivs(H),dv=DV&&DV.rows?DV.rows.reduce(function(a,r){return a+r.sum},0):0,AL=alertList(),on=AL.length,hot=AL.filter(function(a){return a.hit}).length;
  var KS=cfScope(),CFC=cfCash(KS),CFP=cfPut(KS),cashD=cfCD(CFC),incl=cashD!=null&&cfInc(),tv=tot+(incl?cashD:0),allT=CFP.n>0&&cashD!=null?tot+cashD-CFP.v:null;
  var ip=Math.floor(Math.abs(tv)).toLocaleString("en-US"),cents=Math.abs(tv).toFixed(2).split(".")[1];
- DAYV=any?dayV:null;blDirty();var HERO='<div class="lab">'+(acf()?esc(acf())+" value":"Portfolio value")+(incl?" · with cash":"")+'</div><div class="big bgv" style="--hn:'+(HIDV?7:(sym$()+ip).length)+'"><span class="bn">'+(HIDV?sym$()+DOTV:sym$()+ip+'<small>.'+cents+'</small>')+'</span><button type="button" class="eyb" data-hv="1" aria-pressed="'+HIDV+'" aria-label="'+(HIDV?"Show amounts":"Hide amounts")+'">'+(HIDV?EYE1:EYE0)+'</button></div>'+(any?'<span class="pill '+(dayV>=0?"u":"d")+'">'+(dayV>=0?"▲ ":"▼ ")+(HIDV?"••••":i$(Math.abs(dayV)))+" · "+(dayP?(Math.abs(dayV/dayP*100)).toFixed(2)+"% ":"")+'today</span>':'<span class="pill">No day change yet</span>')+chartHtml(SR);
+ DAYV=any?dayV:null;blDirty();var HERO='<div class="lab">'+(acf()?esc(acf())+" value":"Portfolio value")+(incl?" · with cash":"")+'</div><div class="big bgv" style="--hn:'+(HIDV?8:hLen(tv))+'">'+hNum(tv,ip,cents)+'<button type="button" class="eyb" data-hv="1" aria-pressed="'+HIDV+'" aria-label="'+(HIDV?"Show amounts":"Hide amounts")+'">'+(HIDV?EYE1:EYE0)+'</button></div>'+(any?'<span class="pill '+(dayV>=0?"u":"d")+'">'+(dayV>=0?"▲ ":"▼ ")+(HIDV?"••••":i$(Math.abs(dayV)))+" · "+(dayP?(Math.abs(dayV/dayP*100)).toFixed(2)+"% ":"")+'today</span>':'<span class="pill">No day change yet</span>')+chartHtml(SR);
  var gv=allT!=null?allT:gAll,TLS={gain:tile("Gain overall",'<span class="'+sev(gv)+'">'+(HIDV?DOTV:sg$(gv))+'</span>',allT!=null?(CFP.v>0?(allT>=0?"+":"\u2212")+Math.abs(allT/CFP.v*100).toFixed(0)+"% on money put in":""):cost>0?(gAll>=0?"+":"\u2212")+Math.abs(gAll/cost*100).toFixed(0)+"% on cost":""),put:tile("Money put in",HIDV?DOTV:i$(CFP.n>0?CFP.v:put),CFP.n>0?CFP.n+(CFP.n==1?" entry":" entries")+" since "+CFP.first.slice(0,4):"buys minus sells"),div:tile("Dividends",HIDV?DOTV:"~"+i$(dv),"next 12 months"),alr:tile("Alerts",hot+" of "+on,"true right now")};TLS.brk=(allT!=null?cfBrk(gain,allT):"")+cfCard(CFC,cashD,tot+(cashD||0));
  var HOLD='<h2>Holdings<span class="hdr"><span>'+H.length+' stock'+(H.length==1?"":"s")+'</span>'+chSw()+'</span></h2><div class="list">'+H.slice().sort(function(a,b){return b.mv-a.mv}).map(function(x,i){var c=chg(x),hs=x.s.hist&&x.s.hist.c?x.s.hist.c.slice(-40):null,up=c?c.v>=0:true,ix=COLS[S.t.indexOf(x.t)%COLS.length];
   return'<button class="hrw" data-stock="'+esc(x.sym)+'">'+icn(x.sym,ix)+'<div class="mid"><div class="s">'+esc(strip(x.sym))+acTag(x)+'</div><div class="n">'+n4(x.c.sh)+' sh · '+(x.qc=="USD"?"$":"C$")+fmtn(x.s.price)+'</div></div><div class="sp">'+spark(hs,60,28,up?"var(--up)":"var(--dn)")+'</div><div class="p"><b>'+(HIDV?DOTV:i$(x.mv))+'</b>'+(CHM=="d"?(c&&c.v!=null&&x.inf.prev_close!=null&&x.s.price!=null?(function(d){return'<span class="'+sev(d)+'">'+(d>=0?"+":"\u2212")+(x.qc=="USD"?"$":"C$")+Math.abs(d).toFixed(2)+'</span>'})(x.s.price-x.inf.prev_close):'<span class="mu">–</span>'):(c&&c.pct!=null?'<span class="'+sev(c.pct)+'">'+pcs(c.pct)+'</span>':'<span class="mu">–</span>'))+'</div></button>'}).join("")+'</div>';
@@ -1012,7 +1015,7 @@ function render(){var _sy=window.pageYOffset,t=TAB,v=$("view"),hd=$("tr2h"),cu0=
  if(SEL&&!$("sheet").hidden)openStock(SEL);else tqSync();if(AR&&!$("sheet2").hidden)arDraw();pillUI();accHl();slAll();swPlay();if(Math.abs(window.pageYOffset-_sy)>1)window.scrollTo(0,_sy)}
 document.addEventListener("click",function(e){var b=e.target.closest("button,a,.chs");if(!b)return;var d=b.dataset;if(feeAct(e))return;if(d.cmp){if(d.cmp=="o")qOpen("cmp",{on:S.benches.slice(),tk:""});return}
  if(d.chm){var nc=d.chm=="d"?"d":"p";if(nc!=CHM)SLA.chs=true;CHM=nc;ls("pmB-chm",CHM);render();return}if(d.hv){if(HIDV&&pinOn()){pinAsk(pinUnhide);return}HIDV=!HIDV;ls("pmB-hv",HIDV?"1":"0");render();return}if(d.acf!==undefined){accGo(d.acf===""?null:accts()[+d.acf]||null);return}if(d.acc){acctAct(d.acc);return}
- if(d.t){if(d.t=="i"&&TAB=="i")ITP="ov";TAB=d.t;closeStock();render();window.scrollTo(0,0)}else if(d.c){var cc=d.c!=S.disp;S.disp=d.c;ls(DPK,d.c);if(cc)SLA.cur=SLA.scur=true;render();if(cc)curRoll()}else if(d.rg){if(d.rg!=RNG){SLA.rg=true;MPNEXT=true}RNG=d.rg;render()}else if(d.stock){openStock(d.stock)}else if(d.close)closeStock();
+ if(d.t){if(d.t=="i"&&TAB=="i")ITP="ov";TAB=d.t;closeStock();render();window.scrollTo(0,0)}else if(d.c){var cc=d.c!=S.disp;S.disp=d.c;ls(DPK,d.c);if(cc)SLA.cur=SLA.scur=true;render()}else if(d.rg){if(d.rg!=RNG){SLA.rg=true;MPNEXT=true}RNG=d.rg;render()}else if(d.stock){openStock(d.stock)}else if(d.close)closeStock();
  else if(d.iws){IW.side=d.iws;Array.prototype.forEach.call($("iws").children,function(x){x.classList.toggle("on",x.dataset.iws==IW.side)});iWR(iHold())}else if(d.wc!==undefined){WCAT=d.wc;WSEL=null;render()}
  else if(d.act=="reload"){if(isDirty()){toast("You have unsaved changes. Save or Undo them first.");return}loadAll(true).then(function(r){if(r!==false&&LOADED)toast(ST?"Loaded the last run ("+tmN(ST.asof)+").":"Loaded.")})}else if(d.act=="run")runCheck();
  else if(d.act=="connect"){G.repo=$("crepo").value.trim();G.token=$("ctok").value.trim();G.branch=$("cbr").value.trim()||"main";G.run=!!($("grun")&&$("grun").checked);gsave2();LOADERR="";closeSettings();loadAll()}
@@ -1083,7 +1086,6 @@ function slHl(c,key){if(!c)return;var on=c.querySelector("button.on");if(!on)ret
  var B=sfBtns(c),i=B.indexOf(on),pi=SLI[key],v=$("view"),mv=!ACDIR&&!(v&&v.classList.contains("swing"));pctSet(c,g);
  if(pv&&mv&&(SLA[key]||sfNow(key)&&sfSame(SFT[key].b,g)))sfGo(c,"::before",key,pv,g,c.clientWidth,{on:on,off:pi!=null&&pi!=i?B[pi]:null});else sfStop(key);
  SLP[key]=g;SLI[key]=i;SLA[key]=false}
-function curRoll(){var e=document.querySelector(".bgv .bn");if(e&&e.animate&&!RM())try{e.animate([{opacity:0,transform:"translateY(10px)",filter:"blur(3px)"},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:280,easing:EZ})}catch(x){}}
 var SWSEL=[".rg","#cur",".rngb",".chs"];
 function slAll(){SWSEL.forEach(function(q){Array.prototype.forEach.call(document.querySelectorAll(q),function(c){slHl(c,q.replace(/^[.#]/,""))})})}
 window.addEventListener("resize",function(){slAll()});
@@ -1783,7 +1785,7 @@ function arEx(){var H=iHoldAll();return SEL||(H.length?H.slice().sort(function(a
 /* the main number on each card, read from the page itself so the two always match */
 function arInfo(k){var o={},d=document.createElement("template"),q=function(x,r){var e=(r||d.content).querySelector(x);return e?e.textContent.replace(/\s+/g," ").trim():""},tl=function(){d.content.querySelectorAll(".tl").forEach(function(e){var n=q(".k",e);for(var i in TNAMES)if(n.indexOf(TNAMES[i])==0&&!o[i])o[i]=q(".n",e)})};
  try{
-  if(k=="p"){var r=viewPortfolio();d.innerHTML=typeof r=="string"?r:r.h;tl();o.hero=q(".bgv .bn");var n=iHold().length;o.hold=n+" stock"+(n==1?"":"s")}
+  if(k=="p"){var r=viewPortfolio();d.innerHTML=typeof r=="string"?r:r.h;tl();o.hero=q(".bgv .bn").replace(/^\s*CAD\s*/,"C").replace(/^\s*USD\s*/,"");var n=iHold().length;o.hold=n+" stock"+(n==1?"":"s")}
   if(k=="i"&&iHold().length){var t=ITP;ITP="ov";try{d.innerHTML=viewInsights()}finally{ITP=t}d.content.querySelectorAll(".ixr").forEach(function(e){o[e.dataset.ix.slice(3)]=q(".ixv",e)});o.wi="Buy or sell, before you do it"}
   if(k=="a"){d.innerHTML=viewAlerts();o.lc=q(".lcn")+(ST?", checked "+ago(ST.asof):"");o.near=q(".nac .nam b")||"No price alerts on";var c=d.content.querySelector("[data-hcl]"),m=c?+q(".cnt",c.parentNode):0;o.hist=m?m+(m==1?" alert":" alerts"):"None yet";o.tidy=q(".tdc .mu")||"After the next check"}
   if(k=="s"){var y=arEx(),c0=CHD,h;if(y){try{h=stHtml(y)}finally{CHD=c0}d.innerHTML=h.o;tl();o.chart=q(".top2 .hp");o.pos=HIDV?DOTV:q(".own .owv");o.acct=accts().length+" accounts";o.alerts=q(".alh .cnt");n=(h.t.pos.trades||[]).length;o.trades=n+(n==1?" entry":" entries")}}
@@ -2072,7 +2074,7 @@ function cfWire(CS){var ch=$("chart");if(!ch||CS.D.length<2)return;chartFit();va
  ch.onpointermove=mv;ch.onpointerdown=mv;ch.onpointerleave=rest;rest()}
 function cfOnly(){var KS=cfScope(),CFC=cfCash(KS),CFP=cfPut(KS),cashD=cfCD(CFC);if(!CFC.on||cashD==null)return null;var CS=cfSeries(KS)||{D:[],V:[],C:[],as:"",miss:[]},
  ip=Math.floor(Math.abs(cashD)).toLocaleString("en-US"),cents=Math.abs(cashD).toFixed(2).split(".")[1],allT=CFP.n>0?cashD-CFP.v:null,gv=allT!=null?allT:0;
- var HERO='<div class="lab">'+(acf()?esc(acf())+" value":"Portfolio value")+' · cash only</div><div class="big bgv"><span class="bn">'+(HIDV?sym$()+DOTV:sym$()+ip+'<small>.'+cents+'</small>')+'</span><button type="button" class="eyb" data-hv="1" aria-pressed="'+HIDV+'" aria-label="'+(HIDV?"Show amounts":"Hide amounts")+'">'+(HIDV?EYE1:EYE0)+'</button></div>'+cfChartHtml(CS);
+ var HERO='<div class="lab">'+(acf()?esc(acf())+" value":"Portfolio value")+' · cash only</div><div class="big bgv" style="--hn:'+(HIDV?8:hLen(cashD))+'">'+hNum(cashD,ip,cents)+'<button type="button" class="eyb" data-hv="1" aria-pressed="'+HIDV+'" aria-label="'+(HIDV?"Show amounts":"Hide amounts")+'">'+(HIDV?EYE1:EYE0)+'</button></div>'+cfChartHtml(CS);
  var TLS={gain:tile("Gain overall",'<span class="'+sev(gv)+'">'+(HIDV?DOTV:sg$(gv))+'</span>',allT==null?"add your deposits":Math.abs(allT)<.005?"cash equals money put in":(CFP.v>0?(allT>=0?"+":"\u2212")+Math.abs(allT/CFP.v*100).toFixed(0)+"% on money put in":"")),put:tile("Money put in",HIDV?DOTV:i$(CFP.v),CFP.n>0?CFP.n+(CFP.n==1?" entry":" entries")+" since "+CFP.first.slice(0,4):"no deposits yet"),div:tile("Positions","0","no stocks yet"),alr:tile("Cash",HIDV?DOTV:i$(cashD),"not invested")};
  TLS.brk=cfCard(CFC,cashD,cashD,true);
  var HOLD='<h2>Holdings <span>0 stocks</span></h2><div class="list"><div class="mu" style="padding:22px 16px;text-align:center">No stocks '+(acf()?"in "+esc(acf())+" ":"")+'yet.</div></div>';
@@ -2340,7 +2342,7 @@ document.addEventListener("click",function(e){var m=e.target.closest&&e.target.c
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pinchg]");if(!b)return;e.preventDefault();pinPad(pinAskStep("Change PIN","Enter your current PIN.",function(){return{next:pinNewStep(function(){toast("PIN changed.")})}}),pinUI,pinUI)});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hv]");if(!b||!HIDV||!pinOn())return;e.stopImmediatePropagation();e.preventDefault();pinAsk(pinUnhide)},true);
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-27 16:03";
+var APPV="2026-12-27 19:23";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+vTm(APPV)+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 var UPC=null,UPT=0;function updTxt(f){if(f||!UPC||Date.now()-UPT>6e4){UPT=Date.now();UPC=fetch(location.pathname+"?c="+UPT,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()});UPC.catch(function(){UPC=null})}return UPC}
 function updCheck(f){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
@@ -2437,6 +2439,43 @@ function blUI(){grSet();blVal();blDirty();var e=$("bgsv");if(e)e.textContent=bgS
  document.addEventListener("pointerup",function(e){if(moVal().tap=="fast"&&at(e))BLB=2},true);
  document.addEventListener("pointerdown",function(e){go(e,e.clientX,e.clientY)},true);document.addEventListener("pointermove",function(e){if(e.buttons)go(e,e.clientX,e.clientY)},true);
  document.addEventListener("touchmove",function(e){if(e.touches[0])go(e,e.touches[0].clientX,e.touches[0].clientY)},{passive:true,capture:true})})();
+/* ===== the Portfolio value rolls when it changes: a new price, a trade, or CAD and USD =====
+   OD.T = whole roll in ms, OD.gap = 0 all digits together, 1 one by one, OD.b = speed curve (cubic-bezier) */
+var OD={T:1700,gap:.5,b:[1,0,0,1],cols:{},key:null,val:null,cur:null,raf:0,run:false,el:null,html:""};
+function cSt(c){return'<span class="cst" aria-hidden="true">'+c.split("").map(function(l){return"<s><q>"+l+"</q></s>"}).join("")+"</span>"}
+function hLen(v){var l=function(x){return Math.floor(Math.abs(x)).toLocaleString("en-US").length},fx=fxNow();return Math.max(l(v),fx?l(iD()=="CAD"?v/fx:v*fx):0)+2}
+function hNum(v,ip,c){return'<span class="bn" role="text" aria-label="'+(HIDV?"Amount hidden":sym$()+ip+"."+c)+'">'+cSt(iD())+"$"+(HIDV?DOTV:ip+"<small>."+c+"</small>")+"</span>"}
+function odBez(u){var b=OD.b,lo=0,hi=1,t=u,i;for(i=0;i<20;i++){t=(lo+hi)/2;if(3*(1-t)*(1-t)*t*b[0]+3*(1-t)*t*t*b[2]+t*t*t<u)lo=t;else hi=t}return 3*(1-t)*(1-t)*t*b[1]+3*(1-t)*t*t*b[3]+t*t*t}
+/* digits arrive at 70% of their time, run a little past, then settle back */
+function odAt(c,u){if(u>=1)return c.p1;var d=c.p1-c.p0;if(c.cur)return c.p0+d*odBez(u);if(u<.7||!d)return c.p0+d*odBez(Math.min(1,u/.7));var k=(u-.7)/.3;return c.p1+(d>0?1:-1)*.24*Math.sin(k*Math.PI*2)*Math.pow(1-k,1.3)}
+function odList(v,cad){var a=Math.abs(v).toFixed(2).split("."),ip=a[0],n=ip.length,o=[{k:"cur",cur:1,d:cad?1:0,w:1},{k:"$",ch:"$",w:1}],p;for(p=8;p>=0;p--){o.push({k:"d"+p,d:p<n?+ip[n-1-p]:0,w:p<n?1:0});if(p&&p%3==0)o.push({k:"c"+p,ch:",",w:p<n?1:0})}
+ return o.concat({k:".",ch:".",w:1,sm:1},{k:"e1",d:+a[1][0],w:1,sm:1},{k:"e2",d:+a[1][1],w:1,sm:1})}
+function odSet(v,cad){OD.cols={};odList(v,cad).forEach(function(q){OD.cols[q.k]={k:q.k,cur:q.cur,ch:q.ch,sm:q.sm,pos:q.d||0,p1:q.d||0,w:q.w,w1:q.w,on:false}})}
+function odMount(){var el=OD.el,C=OD.cols;el.innerHTML="";odList(OD.val,OD.cur=="CAD").forEach(function(q){var c=C[q.k];if(!c||(c.w<.001&&!c.w1))return;var s=document.createElement("span");s.setAttribute("aria-hidden","true");
+ if(q.cur){s.className="cst";s.innerHTML="<s><q>U</q><q>C</q></s><s><q>S</q><q>A</q></s><s><q>D</q></s>"}else{s.className="odc"+(q.sm?" sm":"");s.innerHTML="<i></i><b></b><b></b>"}c.el=s;c.t=null;c.nw=0;c.bl=0;el.appendChild(s);odPaint(c,0)})}
+function odPaint(c,vel){var e=c.el;if(!e)return;var k=e.children;
+ if(c.cur){[0,1].forEach(function(y){var z=Math.min(1,Math.max(0,c.pos*1.7-y*.45)),g=y?1:-1;z=z<.5?4*z*z*z:1-Math.pow(-2*z+2,3)/2;k[y].children[0].style.transform="translateX("+z*g*120+"%)";k[y].children[1].style.transform="translateX("+(z-1)*g*120+"%)"});return}
+ var f=Math.floor(c.pos+1e-6),r=Math.max(0,c.pos-f),g=function(i){return String(((i%10)+10)%10)},a=c.ch||g(f),b=c.ch?"":g(f+1);if(c.t!==a+b){c.t=a+b;k[0].textContent=c.ch||"0";k[1].textContent=a;k[2].textContent=b}
+ k[1].style.transform="translateY("+(-r*100)+"%)";k[2].style.transform="translateY("+((1-r)*100)+"%)";k[2].style.visibility=r<.001?"hidden":"";
+ var bl=Math.round(Math.min(.05,Math.abs(vel)*.0028)/.0167);if(c.bl!==bl){c.bl=bl;k[1].style.filter=k[2].style.filter=bl?"blur("+(bl*.0167).toFixed(4)+"em)":""}
+ e.classList.toggle("mv",r>.001||c.w<.999);
+ if(c.w<.999){if(!c.nw){e.style.width="";c.nw=parseFloat(getComputedStyle(e).width)||0}e.style.width=(c.nw*c.w).toFixed(2)+"px";e.style.opacity=Math.min(1,c.w*1.15)}else e.style.width=e.style.opacity=""}
+function odEnd(){cancelAnimationFrame(OD.raf);OD.run=false;if(OD.el&&OD.el.isConnected)OD.el.innerHTML=OD.html;odSet(OD.val,OD.cur=="CAD")}
+function odRoll(v,cur){var now=performance.now(),up=v>=OD.val,C=OD.cols,ds=[],L=odList(v,cur=="CAD");
+ L.forEach(function(q){var c=C[q.k];if(!c)return;var s=0;if(q.cur)s=q.d-c.pos;else if(!q.ch&&q.w){s=up?((q.d-c.pos)%10+10)%10:-(((c.pos-q.d)%10+10)%10);if(Math.abs(s)<1e-4||10-Math.abs(s)<1e-4)s=0}
+  c.p0=c.pos;c.p1=c.pos+s;c.w0=c.w;c.w1=q.w;c.on=Math.abs(s)>1e-4||Math.abs(c.w1-c.w0)>1e-4;if(c.on&&!c.cur)ds.push(c)});
+ var sp=ds.length>1?OD.gap*.6*OD.T:0;ds.forEach(function(c,i){c.t0=now+(ds.length>1?sp*i/(ds.length-1):0);c.D=OD.T-sp;c.wt=now;c.WD=OD.T*.5});if(C.cur.on){C.cur.t0=C.cur.wt=now;C.cur.D=OD.T*.6;C.cur.WD=1}
+ OD.val=v;OD.cur=cur;odMount();cancelAnimationFrame(OD.raf);OD.run=true;var last=now;
+ (function step(t){t=Math.max(t,now);var live=0,k;for(k in C){var c=C[k];if(!c.on)continue;var u=Math.min(1,Math.max(0,(t-c.t0)/c.D)),x=Math.min(1,Math.max(0,(t-c.wt)/c.WD)),p=odAt(c,u),ve=(p-c.pos)/Math.max(4,t-last)*1000;c.pos=p;c.w=c.w0+(c.w1-c.w0)*(x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2);if(u>=1&&x>=1)c.on=false;else live++;odPaint(c,c.on?ve:0)}
+  last=t;if(live)OD.raf=requestAnimationFrame(step);else odEnd()})(now)}
+/* after every redraw: compare with the number that was there before */
+function odPass(){if(TAB!="p"||!LOADED)return;var e=[].filter.call(document.querySelectorAll("#view .bgv .bn"),function(x){return!x.closest(".swghost")})[0];if(!e)return;
+ if(HIDV){if(OD.run)cancelAnimationFrame(OD.raf);OD.run=false;OD.key=null;return}
+ var v=parseFloat(e.textContent.replace(/[^0-9.]/g,"")),cur=iD(),key="k"+(acf()||""),same=OD.key===key&&OD.val!=null;if(isNaN(v)||e===OD.el)return;OD.key=key;OD.el=e;OD.html=e.innerHTML;
+ var ch=same&&(Math.abs(v-OD.val)>.004||cur!=OD.cur),price=ch&&cur==OD.cur,up=v>OD.val;
+ if(!ch&&same&&OD.run){odMount();return}
+ if(!ch||RM()){cancelAnimationFrame(OD.raf);OD.run=false;OD.val=v;OD.cur=cur;odSet(v,cur=="CAD");return}
+ odRoll(v,cur);if(price&&e.animate){var q=up?"var(--up)":"var(--dn)";e.animate([{color:q},{color:q,offset:.55},{color:"var(--ink)"}],{duration:OD.T,easing:"ease-out"})}}
 /* ===== edge fade on rows of buttons that scroll sideways ===== */
 var FDS=".itp,.tqk,#dwsp,.wic,.tmj",FDR=0;
 function fdOne(e){var m=e.scrollWidth-e.clientWidth,x=Math.max(0,Math.min(m,e.scrollLeft)),on=m>1,l=on&&!e.classList.contains("tmj")?Math.min(44,x):0,r=on?Math.min(44,m-x):0;if(e.classList.contains("fdx")!=on)e.classList.toggle("fdx",on);e.style.setProperty("--fl",l.toFixed(1)+"px");e.style.setProperty("--fr",r.toFixed(1)+"px")}
@@ -2527,8 +2566,6 @@ html[data-d-toast] .toast.d-ok::before{background-color:#2fb36a;background-image
 html[data-d-toast] .toast.d-err::before{background-color:#e5484d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2.6v4M6 9v.1' fill='none' stroke='white' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E")}
 /* FIX toastClear: the toast sat exactly on top of the "Unsaved changes / Save to GitHub" bar and hid it */
 html[data-d-toastClear] body:not(.lock):has(#fbar:not([hidden])) .toast{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
-/* P3 numbers */
-html[data-d-numbers] .bgv .bn{transition:color 1.1s var(--e-out)}
 /* P4 account hint */
 #d-pill{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:7px 14px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0}
 .d-at{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--ac) 22%,transparent);vertical-align:1px}
@@ -2611,18 +2648,13 @@ function tabAnim(from){var v=document.getElementById("view");if(!can(v)||!v.chil
  else{v.animate([{opacity:0,transform:"translateX("+dir*14+"px)"},{opacity:1,transform:"none"}],{duration:260,easing:E_IOS})}}
 
 /* ---------- P3 numbers ---------- */
-var LAST={ctx:"",val:null,rows:{}};
-function heroNum(){var e=document.querySelector(".bgv .bn");if(!e||HIDV)return null;var m=e.textContent.replace(/[^0-9.]/g,"");return m?{el:e,v:parseFloat(m),pre:e.textContent.match(/^[^\d]*/)[0]}:null}
-function numPass(){var ctx=TAB+"|"+(typeof acf=="function"?acf():"")+"|"+iD()+"|"+HIDV,h=heroNum(),rows={};
+var LAST={ctx:"",rows:{}};
+function numPass(){var ctx=TAB+"|"+(typeof acf=="function"?acf():"")+"|"+iD()+"|"+HIDV,rows={};
  Array.prototype.forEach.call(document.querySelectorAll(".hrw[data-stock] .p b"),function(b){rows[b.closest(".hrw").dataset.stock]=b.textContent});
  if(on("numbers")&&!rm()&&LAST.ctx==ctx){
-  if(h&&LAST.val!=null&&Math.abs(h.v-LAST.val)>=.005){var from=LAST.val,to=h.v,el=h.el,dir=to>from?"var(--up)":"var(--dn)",t0=performance.now(),D=700,final=el.innerHTML;
-   el.style.color=dir;setTimeout(function(){el.style.color=""},1000);
-   (function step(now){if(!el.isConnected)return;var u=Math.min(1,(now-t0)/D),k=1-Math.pow(1-u,4),v=from+(to-from)*k;
-    if(u>=1){el.innerHTML=final;return}var ip=Math.floor(v).toLocaleString("en-US"),c=v.toFixed(2).split(".")[1];el.innerHTML=h.pre+ip+"<small>."+c+"</small>";requestAnimationFrame(step)})(t0)}
   Array.prototype.forEach.call(document.querySelectorAll(".hrw[data-stock]"),function(r){var s=r.dataset.stock,b=r.querySelector(".p b");if(!b||LAST.rows[s]==null||LAST.rows[s]==b.textContent)return;var up=parseFloat(b.textContent.replace(/\u2212/g,"-").replace(/[^0-9.\-]/g,""))>=parseFloat(LAST.rows[s].replace(/\u2212/g,"-").replace(/[^0-9.\-]/g,""));
    r.animate([{backgroundColor:"color-mix(in srgb,"+(up?"var(--up)":"var(--dn)")+" 22%,transparent)"},{backgroundColor:"transparent"}],{duration:1100,easing:"ease-out"})})}
- LAST.ctx=ctx;LAST.val=h?h.v:null;LAST.rows=rows}
+ LAST.ctx=ctx;LAST.rows=rows}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hv]");if(!b||!on("numbers")||rm())return;var v=document.getElementById("view");if(!v||!v.animate||v.__eye)return;
  e.stopImmediatePropagation();e.preventDefault();v.__eye=1;
  var a=v.animate([{opacity:1,filter:"blur(0px)"},{opacity:.35,filter:"blur(9px)"}],{duration:130,easing:"ease-in",fill:"forwards"});
@@ -2725,7 +2757,7 @@ var _g=document.getElementById("gear");if(_g)_g.onclick=window.openSettings;
 
 /* ---------- hook render ---------- */
 var _render=window.render;
-window.render=function(){var from=LASTTAB;_render.apply(this,arguments);try{a11yPass();numPass();titlePass();briefPass();if(on("tabFade")&&from!==TAB&&LOADED){tabAnim(from)}LASTTAB=TAB}catch(e){if(window.console)console.error("design",e)}};
+window.render=function(){var from=LASTTAB;_render.apply(this,arguments);try{a11yPass();numPass();odPass();titlePass();briefPass();if(on("tabFade")&&from!==TAB&&LOADED){tabAnim(from)}LASTTAB=TAB}catch(e){if(window.console)console.error("design",e)}};
 window.__DF=DF;
 })();
 </script>
