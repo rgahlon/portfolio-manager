@@ -207,7 +207,7 @@ textarea{width:100%;border:1px solid var(--ln);background:var(--inset);border-ra
 .wic{flex-wrap:nowrap!important;overflow-x:auto;margin:8px -18px 0;padding:2px 18px 10px!important;scrollbar-width:none}.wic::-webkit-scrollbar{display:none}.wic .chip{flex:none}.wib{margin:6px 0 0}.wsl{border-top:1px solid var(--ln);padding:12px 0 4px}.wsl select{width:100%;margin-top:8px}.wbr{min-height:44px;border-top:1px solid var(--ln)}.wbr:first-child{border-top:0}
 .wsl input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--ln) var(--a,50%),var(--ac) var(--a,50%),var(--ac) var(--b,50%),var(--ln) var(--b,50%))}
 /* calendar */
-.cst{display:flex;gap:10px}.cst>div{flex:1;background:var(--inset);border-radius:14px;padding:10px 14px}.cst .mu{display:block;font-size:13px}.cst b{font-size:20px}
+.cst{display:flex;gap:10px;margin-bottom:12px}.cst>div{flex:1;background:var(--inset);border-radius:14px;padding:10px 14px}.cst .mu{display:block;font-size:13px}.cst b{font-size:20px}
 .cmo{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px}.cmo b{font-size:17px}.cmo button{width:44px;height:44px;border-radius:14px;background:var(--inset);font-size:20px;line-height:1;color:var(--ink)}.cmo button:disabled{opacity:.35}
 .cgr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;touch-action:pan-y;user-select:none;-webkit-user-select:none}.cgr>.mu{text-align:center;font-size:13px;padding:4px 0}
 .cday{min-height:64px;border-radius:8px;background:var(--inset);border:2px solid transparent;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);overflow:hidden}.cday span{font-size:14px;font-weight:600}.cday.now span{color:var(--acw,var(--ac));font-weight:700}.cday.past,.cday.out{opacity:.45}.cday.shut{background:none;border-color:var(--ln)}.cday.sel{border-color:var(--ac);opacity:1}
@@ -382,7 +382,7 @@ html[data-bl="1"] .pgl{background:linear-gradient(180deg,color-mix(in srgb,var(-
 .fdx{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent)}
 .tqs .tqk{padding:2px 18px 12px}
 /* Portfolio value: currency letters stacked in front, digits that roll (odPass) */
-.bgv .bn{white-space:nowrap}.cst{display:inline-block;position:relative;width:.27em;height:.76em;margin-right:.09em;vertical-align:-.03em;overflow:hidden;color:var(--acw,var(--ac));font-weight:700}.cst>s{position:absolute;left:0;right:0;height:33.4%;text-decoration:none}.cst>s:nth-child(2){top:33.3%}.cst>s:nth-child(3){top:66.6%}.cst q{quotes:none;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.29em;line-height:1;letter-spacing:0}
+.bgv .bn{white-space:nowrap}span.cst{display:inline-block;margin-bottom:0;position:relative;width:.27em;height:.76em;margin-right:.09em;vertical-align:-.03em;overflow:hidden;color:var(--acw,var(--ac));font-weight:700}.cst>s{position:absolute;left:0;right:0;height:33.4%;text-decoration:none}.cst>s:nth-child(2){top:33.3%}.cst>s:nth-child(3){top:66.6%}.cst q{quotes:none;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.29em;line-height:1;letter-spacing:0}
 .odc{display:inline-block;position:relative;white-space:pre}.odc>i{font-style:normal;visibility:hidden}.odc>b{font-weight:inherit;position:absolute;left:0;top:0;will-change:transform}.odc.mv{-webkit-mask-image:linear-gradient(transparent 2%,#000 24%,#000 80%,transparent 98%);mask-image:linear-gradient(transparent 2%,#000 24%,#000 80%,transparent 98%)}.odc.sm{font-size:.5em;color:var(--mu);font-weight:500}
 /* own keyboards: numbers for amounts, letters for tickers, names and notes. Only the words follow the text size setting; --u is one real pixel, so the keys are the same size at every setting */
 #kb{--u:calc(1px/var(--tz,1));position:fixed;left:0;right:0;bottom:0;z-index:31;margin:0 auto;max-width:560px;box-sizing:border-box;background:var(--card);border-top:1px solid var(--ln);padding:calc(12*var(--u)) calc(10*var(--u)) calc(10*var(--u) + env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -493,6 +493,26 @@ html[data-dpt][data-dpb] input[type=range]::-webkit-slider-thumb{box-shadow:var(
 html[data-dpt][data-dpb] .cday:not(.shut):not(.out){box-shadow:var(--d-sm)}
 html[data-dpt][data-dpc] :is(#ov,#tq,#sheet,#sheet2) .tsg{box-shadow:var(--d-card)}
 .rngb.pfr{margin:12px 0}
+/* Settings: information icon beside the title */
+.str.cmp.ifl{align-items:center;padding-top:0;padding-bottom:0}.str.cmp.ifl>.ixi{margin-top:0}.str.cmp.ifl .stc{padding:9px 0}
+.cmh{display:flex;align-items:center;gap:12px}.str .cmh h2{display:block;flex:1;min-width:0}.str .cmh h2 span{font:inherit;color:inherit;white-space:nowrap}.cmh input{flex:none}
+.cmh .ifb{width:20px;height:20px;margin-left:8px;vertical-align:-4px}.cmh .ifb svg{width:20px;height:20px}
+/* the message lies over the rows and cards below it */.stl:has(.ifp){overflow:visible;position:relative;z-index:6}.cmp.ifl:has(.ifp){z-index:6}.cmp.ifl .ifp{top:calc(100% - 3px);z-index:5;max-width:calc(100% - 24px)}
+.cmc{position:relative;display:block;width:max-content;padding:2px 0 0;background:none;border:0;color:var(--acw,var(--ac));font-size:14px;font-weight:600;line-height:1.3}.cmc[hidden]{display:none}.cmc::after{content:"";position:absolute;inset:-4px -12px -12px}
+/* Depth, third pass: every remaining bar, switch, reading box and arrange card */
+html[data-dpt] :is(.crm i,.sw i){box-shadow:var(--d-trk)}
+html[data-dpt] :is(.crm[aria-checked=true] i,.sw.on i){box-shadow:inset 0 2px 4px rgba(0,0,0,calc(.6*var(--dw)))}
+html[data-dpt] :is(.nab,.dv)>i{box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.7*var(--de)))}
+/* one groove for every bar and slider */
+html[data-dpt]{--d-grv:color-mix(in srgb,var(--inset) calc(100% - 240%*var(--dwf)*var(--dw)),#000);--d-grs:inset 0 2px 4px rgba(0,0,0,calc(.8*var(--dwt)*var(--dw))),0 1px 0 var(--dwl)}
+html[data-dpt] input[type=range]{--ln:var(--d-grv)}
+html[data-dpt] input[type=range]::-webkit-slider-runnable-track{box-shadow:var(--d-grs)}
+html[data-dpt] :is(.nab,.imt,.owt,.rng,.tmg,.dvp i:not(.on)){background:var(--d-grv);box-shadow:var(--d-grs)}
+html[data-dpt] :is(.stt,.cst>div,.jrs>div,.frm,.callout){box-shadow:var(--d-well)}
+html[data-dpt][data-dpc] .arc{box-shadow:var(--d-card)}
+html[data-dpt][data-dpb] .arb button{box-shadow:var(--d-sm)}
+html[data-dpt][data-dpb] #bkf::file-selector-button{box-shadow:var(--d-sm)}
+html[data-dpt][data-dpm] .toast{box-shadow:var(--d-bar)}
 </style></head><body>
 <script>
 /* ===== opening animation (cold start from the Home Screen) ===== */
@@ -977,13 +997,13 @@ var CHM=ls("pmB-chm")==="d"?"d":"p";function chSw(){var nx=CHM=="p"?"d":"p";retu
 var HIDV=ls("pmB-hv")==="1",EYE1='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE0='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5.6 19 2 12 2 12a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg>',DOTV="••••••";
 var RGS=[["1M",21],["3M",63],["6M",126],["YTD",-1],["1Y",252],["All",0]];
 /* info icon: tap for a short message, tap anywhere else to close. g = gain line, b = compare lines, x after it = each day's own exchange rate is on, 1 after b = one market */
- function ifB(k){return'<button type="button" class="ifb" data-ifo="'+k+'" aria-expanded="false" aria-label="'+(k.charAt(0)=="g"?"About this gain":"About this comparison")+'"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 11v6M12 7v.01" fill="none" stroke="var(--bg)" stroke-width="2.6" stroke-linecap="round"/></svg></button>'}
- function ifTx(k){var x=k.indexOf("x")>0;return k.charAt(0)=="g"?"Money you added or took out is not counted."+(x?" Exchange rate changes are, so CAD and USD gains won\u2019t match.":""):"Shows the same deposits on the same dates put into "+(k.indexOf("1")>0?"this":"each")+" market. "+(x?"Includes":"Ignores")+" currency moves."}
+ function ifB(k,lb){return'<button type="button" class="ifb" data-ifo="'+k+'" aria-expanded="false" aria-label="'+(lb?lb:k.charAt(0)=="g"?"About this gain":"About this comparison")+'"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 11v6M12 7v.01" fill="none" stroke="var(--bg)" stroke-width="2.6" stroke-linecap="round"/></svg></button>'}
+ function ifTx(k){if(k.slice(0,2)=="s:")return CMI[k.slice(2)]||"";var x=k.indexOf("x")>0;return k.charAt(0)=="g"?"Money you added or took out is not counted."+(x?" Exchange rate changes are, so CAD and USD gains won\u2019t match.":""):"Shows the same deposits on the same dates put into "+(k.indexOf("1")>0?"this":"each")+" market. "+(x?"Includes":"Ignores")+" currency moves."}
  function ifClose(){var p=document.querySelector(".ifp"),b;if(!p)return false;b=p.parentNode.querySelector(".ifb");if(b)b.setAttribute("aria-expanded","false");p.parentNode.removeChild(p);return true}
  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".ifb"),op=b&&b.getAttribute("aria-expanded")=="true";if(e.target.closest&&e.target.closest(".ifp"))return;ifClose();if(!b||op)return;
   var l=b.closest(".ifl"),p=document.createElement("div");p.className="ifp";p.setAttribute("role","status");l.appendChild(p);p.textContent=ifTx(b.dataset.ifo);b.setAttribute("aria-expanded","true");var B=b.getBoundingClientRect(),Q=p.getBoundingClientRect(),x=(B.left+B.width/2-Q.left)/(Q.width/p.offsetWidth||1);p.style.setProperty("--ax",Math.max(20,Math.min(p.offsetWidth-20,x))+"px");
   /* never leave the message under the bottom menu */
-  var nv=$("tab"),nb=nv&&nv.getBoundingClientRect(),ov=nb&&nb.top>innerHeight/2?Q.bottom+14-nb.top:0;if(ov>0)window.scrollBy({top:ov,behavior:RM()?"auto":"smooth"})});
+  var nv=$("tab"),nb=nv&&nv.getBoundingClientRect(),ov=nb&&nb.top>innerHeight/2?Q.bottom+14-nb.top:0;if(l.closest("#sheet2"))ov=Q.bottom+14-innerHeight;if(ov>0)(l.closest("#sheet2")||window).scrollBy({top:ov,behavior:RM()?"auto":"smooth"})});
  document.addEventListener("keydown",function(e){if(e.key=="Escape")ifClose()});
  function rangeSlice(SR){var RI=pfIntra(SR);if(RI)return RI;var RNG=pfRng(SR);if(RNG=="1D"||RNG=="5D")RNG="1Y";var N=SR.D.length,n=RNG=="All"?N:RNG=="YTD"?SR.D.filter(function(d){return d.slice(0,4)==SR.D[N-1].slice(0,4)}).length+1:Math.min(N,RGS.filter(function(r){return r[0]==RNG})[0][1]),i0=Math.max(0,N-n);return{z:i0==0,D:SR.D.slice(i0),v:SR.V.slice(i0),c:SR.C.slice(i0),y:(SR.Y||SR.C).slice(i0),x:!!SR.X,b:SR.B?SR.B.slice(i0):null,bs:(SR.bs||[]).map(function(b){return{sym:b.sym,B:b.B.slice(i0)}})}}
 function rbAll(r){return(r.bs||[]).reduce(function(a,b){return a.concat(b.B)},[])}
@@ -2538,12 +2558,11 @@ function pinAskStep(title,sub,then){return{title:title,sub:sub,guard:1,go:functi
 function pinNewStep(after){var first=null,st={title:"Choose a PIN",sub:"4 digits. Only needed to show amounts.",go:function(v){if(first===null){first=v;return Promise.resolve({next:{title:"Enter it again",sub:"To make sure it's right.",go:function(v2){if(v2!==first){first=null;return Promise.resolve({err:"Those didn't match. Start again.",next:st})}return pinSave(v2).then(function(){if(after)after();return{}})}}})}return Promise.resolve({})}};return st}
 function pinAsk(ok,cancel){pinPad(pinAskStep("Enter PIN","To show your amounts.",null),ok,cancel)}
 function pinUI(){var c=document.querySelector("[data-pin]"),b=document.querySelector("[data-pinchg]");if(c)c.checked=pinOn();if(b)b.hidden=!pinOn()}
-var CMO={};function cmCard(k,title,chk,info,extra){var o=!!CMO[k];return'<div class="cmp str">'+stIc(k)+'<div class="stc"><label class="cfsw cm-h"><h2>'+title+'</h2>'+chk+'</label><button type="button" class="cmi" data-cmk="'+k+'" aria-expanded="'+o+'">More info'+'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'+'</button><div class="cmm'+(o?" open":"")+'"><div><p class="mu sm">'+info+'</p>'+(extra||"")+'</div></div></div></div>'}
-function pinCard(){return cmCard("pin","PIN to show amounts",'<input type="checkbox" role="switch" data-pin="1"'+(pinOn()?" checked":"")+'>',"Hiding is always one tap on the eye. Showing again asks for a 4-digit PIN. The PIN is kept only on this phone, not in your repos. It keeps casual eyes out; it is not bank-level security. If you forget it, delete the app from your Home Screen, or clear this site's data in your browser, then open it again.",'<button class="btn g sm2" type="button" data-pinchg="1" style="margin-top:12px"'+(pinOn()?"":" hidden")+'>Change PIN</button>')}
+var CMI={};function cmCard(k,title,chk,info,extra){CMI[k]=info;var w=title.split(" "),z=w.pop();return'<div class="cmp str ifl">'+stIc(k)+'<div class="stc"><div class="cmh"><h2>'+w.join(" ")+' <span class="ifn">'+z+ifB("s:"+k,"About "+title)+'</span></h2>'+chk.replace("<input ",'<input aria-label="'+title+'" ')+'</div>'+(extra||"")+'</div></div>'}
+function pinCard(){return cmCard("pin","PIN to show amounts",'<input type="checkbox" role="switch" data-pin="1"'+(pinOn()?" checked":"")+'>',"Hiding is always one tap on the eye. Showing again asks for a 4-digit PIN. The PIN is kept only on this phone, not in your repos. It keeps casual eyes out; it is not bank-level security. If you forget it, delete the app from your Home Screen, or clear this site's data in your browser, then open it again.",'<button class="cmc" type="button" data-pinchg="1"'+(pinOn()?"":" hidden")+'>Change PIN</button>')}
 function pinUnhide(){HIDV=false;ls("pmB-hv","0");render()}
 document.addEventListener("change",function(e){var el=e.target;if(!el||!el.hasAttribute||!el.hasAttribute("data-pin"))return;
  if(el.checked){pinPad(pinNewStep(function(){toast("PIN is on.")}),pinUI,pinUI)}else{pinPad(pinAskStep("Turn off PIN","Enter your PIN to turn it off.",function(){ls(PINK,"");try{localStorage.removeItem(PINK)}catch(x){}toast("PIN is off.");return{}}),pinUI,pinUI)}});
-document.addEventListener("click",function(e){var m=e.target.closest&&e.target.closest("[data-cmk]");if(!m)return;var o=m.getAttribute("aria-expanded")!="true";CMO[m.dataset.cmk]=o;m.setAttribute("aria-expanded",String(o));var b=m.nextElementSibling;if(b)b.classList.toggle("open",o)});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pinchg]");if(!b)return;e.preventDefault();pinPad(pinAskStep("Change PIN","Enter your current PIN.",function(){return{next:pinNewStep(function(){toast("PIN changed.")})}}),pinUI,pinUI)});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hv]");if(!b||!HIDV||!pinOn())return;e.stopImmediatePropagation();e.preventDefault();pinAsk(pinUnhide)},true);
 /* ===== every section that folds glides open and shut. Safari has no interpolate-size, so the height is measured and animated here ===== */
@@ -2622,7 +2641,7 @@ function dpUI(){var e=$("dpsv"),o=dpVal(),d=dpDef();if(e)e.textContent=dpSt();if
  document.addEventListener("pointermove",function(e){if(P&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>8)off()},{passive:true,capture:true});
  document.addEventListener("pointerup",function(){off(true)},true);["pointercancel","scroll"].forEach(function(t){document.addEventListener(t,function(){off()},true)})})();
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-28 15:03";
+var APPV="2026-12-28 16:33";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+vTm(APPV)+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 var UPC=null,UPT=0;function updTxt(f){if(f||!UPC||Date.now()-UPT>6e4){UPT=Date.now();UPC=fetch(location.pathname+"?c="+UPT,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()});UPC.catch(function(){UPC=null})}return UPC}
 function updCheck(f){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
