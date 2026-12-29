@@ -464,8 +464,13 @@ html[data-dpt][data-dpb] :is(.btn,.fb1,.rpb,.chip,.ib2,.eyb,.tmb,.bgq,.bgb butto
 html[data-dpt][data-dpc] :is(#view,#sheet,#sheet2,.dpp) :is(.card,.tl:not(.kv *),.list,.wl,.dets){box-shadow:var(--d-card)}
 html[data-dpt] :is(#view,#sheet,#sheet2,.dpp) :is(.card,.tl:not(.kv *),.list,.wl,.dets){transition:transform .2s cubic-bezier(.32,.72,0,1),box-shadow .2s ease,filter .2s ease}
 html[data-dpt] :is(#view,#sheet,#sheet2,.dpp) :is(.card,.tl,.list,.wl,.dets).prs{transform:scale(calc(1 - .036*var(--dk)))!important;box-shadow:var(--d-prs);filter:brightness(calc(1 - .12*var(--dk)));opacity:1!important}
-html[data-dpt] .rprs{box-shadow:inset 0 3px 8px rgba(0,0,0,calc(.7*var(--dk)))!important;background-color:rgba(0,0,0,calc(.28*var(--dk)))!important;transform:none!important;opacity:1!important}
-html[data-dpt][data-dk="0"] .rprs{box-shadow:inset 0 2px 7px rgba(0,0,0,calc(.26*var(--dk)))!important;background-color:rgba(0,0,0,calc(.08*var(--dk)))!important}
+/* a pressed row: one shape behind it, edge to edge in its card, square except where the card's own corners are */
+html[data-dpr] :is(.hrw,.ixr,.str,summary,.nal,.trb,.jrr,.ind,.cfsw,.cb,.bal):active:not(:disabled),html[data-dpr] .hrw.d-hold{transform:none!important;filter:none!important;opacity:1!important}
+html[data-dpt] .rprs{position:relative;isolation:isolate}
+.rpl{position:absolute;z-index:-1;top:0;bottom:0;left:var(--pl,0);right:var(--pr,0);margin:0;border-radius:var(--rt,0) var(--rt,0) var(--rb,0) var(--rb,0);pointer-events:none;background:rgba(0,0,0,calc(.36*var(--dk)));box-shadow:inset 0 2px 5px rgba(0,0,0,calc(.6*var(--dk)));animation:rpl .1s ease;transition:opacity .18s ease}.rpl.x{opacity:0}
+html[data-dk="0"] .rpl{background:color-mix(in srgb,var(--ac) calc(18%*var(--dk)),transparent);box-shadow:inset 0 1px 4px rgba(15,25,60,calc(.36*var(--dk)))}
+@keyframes rpl{from{opacity:0}}
+.pbt{border-radius:99px}
 /* sunken: boxes you type in or read, and the grooves that pills, toggles and bars sit in */
 html[data-dpt] :is(#view,#sheet,#sheet2) :is(input:not([type=checkbox]):not([type=range]),select),html[data-dpt] :is(.tq2,.tqc)>label,html[data-dpt] :is(.tqr,.plbal,.xst,.bgp,.omd,.dpw){box-shadow:var(--d-well)}
 html[data-dpt] :is(.seg,.rngb,.chs,.rng,.owt,.pbt,.tmg,input[type=checkbox]){box-shadow:var(--d-trk)}
@@ -2558,7 +2563,9 @@ function pinAskStep(title,sub,then){return{title:title,sub:sub,guard:1,go:functi
 function pinNewStep(after){var first=null,st={title:"Choose a PIN",sub:"4 digits. Only needed to show amounts.",go:function(v){if(first===null){first=v;return Promise.resolve({next:{title:"Enter it again",sub:"To make sure it's right.",go:function(v2){if(v2!==first){first=null;return Promise.resolve({err:"Those didn't match. Start again.",next:st})}return pinSave(v2).then(function(){if(after)after();return{}})}}})}return Promise.resolve({})}};return st}
 function pinAsk(ok,cancel){pinPad(pinAskStep("Enter PIN","To show your amounts.",null),ok,cancel)}
 function pinUI(){var c=document.querySelector("[data-pin]"),b=document.querySelector("[data-pinchg]");if(c)c.checked=pinOn();if(b)b.hidden=!pinOn()}
-var CMI={};function cmCard(k,title,chk,info,extra){CMI[k]=info;var w=title.split(" "),z=w.pop();return'<div class="cmp str ifl">'+stIc(k)+'<div class="stc"><div class="cmh"><h2>'+w.join(" ")+' <span class="ifn">'+z+ifB("s:"+k,"About "+title)+'</span></h2>'+chk.replace("<input ",'<input aria-label="'+title+'" ')+'</div>'+(extra||"")+'</div></div>'}
+var CMI={};function cmCard(k,title,chk,info,extra){CMI[k]=info;var w=title.split(" "),z=w.pop();return'<label class="cmp str ifl" for="cm-'+k+'">'+stIc(k)+'<div class="stc"><div class="cmh"><h2>'+w.join(" ")+' <span class="ifn">'+z+ifB("s:"+k,"About "+title)+'</span></h2>'+chk.replace("<input ",'<input id="cm-'+k+'" aria-label="'+title+'" ')+'</div>'+(extra||"")+'</div></label>'}
+/* while a message is open, a tap on a row only closes it */
+document.addEventListener("click",function(e){var t=e.target;if(t.closest&&t.closest("label.cmp")&&!t.closest("button,input")&&document.querySelector("#sheet2 .ifp"))e.preventDefault()},true);
 function pinCard(){return cmCard("pin","PIN to show amounts",'<input type="checkbox" role="switch" data-pin="1"'+(pinOn()?" checked":"")+'>',"Hiding is always one tap on the eye. Showing again asks for a 4-digit PIN. The PIN is kept only on this phone, not in your repos. It keeps casual eyes out; it is not bank-level security. If you forget it, delete the app from your Home Screen, or clear this site's data in your browser, then open it again.",'<button class="cmc" type="button" data-pinchg="1"'+(pinOn()?"":" hidden")+'>Change PIN</button>')}
 function pinUnhide(){HIDV=false;ls("pmB-hv","0");render()}
 document.addEventListener("change",function(e){var el=e.target;if(!el||!el.hasAttribute||!el.hasAttribute("data-pin"))return;
@@ -2611,7 +2618,7 @@ function dpOn(){return ls("pmB-dp")==="1"}
 function dpDef(){return{dd:50,ds:50,de:50,dl:50,dw:50,dk:50,b:1,c:1,m:1,t:"all"}}
 function dpVal(){if(DPV)return DPV;var d=dpDef(),o={};try{o=JSON.parse(ls("pmB-dps")||"{}")||{}}catch(e){}Object.keys(d).forEach(function(k){var v=o[k];if(k=="t"){if(v=="none"||v=="open"||v=="all")d.t=v}else if(k.length==1){if(v===0||v===1)d[k]=v}else if(typeof v=="number"&&v>=0&&v<=100)d[k]=v});return DPV=d}
 function dpSave(k,v){var o=dpVal();if(k)o[k]=v;ls("pmB-dps",JSON.stringify(o));dpSet();dpUI()}
-function dpSet(){var h=document.documentElement,o=dpVal(),on=dpOn();DPS.forEach(function(x){if(on)h.style.setProperty("--"+x[0],o[x[0]]/100);else h.style.removeProperty("--"+x[0])});[["dpt",on],["dpb",on&&o.b],["dpc",on&&o.c],["dpm",on&&o.m]].forEach(function(x){if(x[1])h.dataset[x[0]]="1";else delete h.dataset[x[0]]})}
+function dpSet(){var h=document.documentElement,o=dpVal(),on=dpOn();DPS.forEach(function(x){if(on)h.style.setProperty("--"+x[0],o[x[0]]/100);else h.style.removeProperty("--"+x[0])});[["dpt",on],["dpb",on&&o.b],["dpc",on&&o.c],["dpm",on&&o.m],["dpr",on&&o.t!="none"&&o.dk]].forEach(function(x){if(x[1])h.dataset[x[0]]="1";else delete h.dataset[x[0]]})}
 function dpKind(){var o=dpVal();if(!o.dd)return"none";return Object.keys(DPP).filter(function(k){return DPP[k].dd==o.dd&&DPP[k].ds==o.ds})[0]||""}
 function dpSt(){return dpOn()?{soft:"On, soft shadows",thin:"On, thin shadows",none:"On, no shadows"}[dpKind()]||"On, your own mix":"Off"}
 function dpRow(){return'<button type="button" class="str" data-ov="depth">'+stIc("dep")+'<span class="stm"><h2>Depth</h2><span class="mu" id="dpsv">'+dpSt()+'</span></span><span class="chev2" aria-hidden="true">\u203a</span></button>'}
@@ -2631,17 +2638,23 @@ function dpUI(){var e=$("dpsv"),o=dpVal(),d=dpDef();if(e)e.textContent=dpSt();if
  document.addEventListener("change",function(e){if(e.target.dataset&&e.target.dataset.dpon){ls("pmB-dp",e.target.checked?"1":"0");dpSet();dpUI()}});
  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-dp],#dpq");if(!b)return;if(b.id=="dpq"){DPV=dpDef();dpSave();$("ovt").focus({preventScroll:true});return}var p=b.dataset.dp.split("|"),o=dpVal();if(p[0]=="p"){o.dd=DPP[p[1]].dd;o.ds=DPP[p[1]].ds;dpSave()}else if(p[0]=="t")dpSave("t",p[1]);else dpSave(p[0],o[p[0]]?0:1)});
  /* a touched card sinks, as a button does. A stock row or a Settings row sinks by itself. Not while scrolling, on a chart, or on something inside with its own press */
- var P=null;function off(tap){if(!P)return;var q=P;P=null;clearTimeout(q.t);if(q.on)setTimeout(function(){q.e.classList.remove(q.c)},Math.max(0,130-(performance.now()-q.on)));else if(tap===true){q.e.classList.add(q.c);setTimeout(function(){q.e.classList.remove(q.c)},130)}}
- document.addEventListener("pointerdown",function(e){off();var o=dpVal(),t=e.target;if(!dpOn()||o.t=="none"||!o.dk||!t.closest)return;var r=t.closest(".hrw,.ixr,.str,summary"),c=t.closest(".card,.tl,.list,.wl,.dets"),b=t.closest("button");if(!c||t.closest(".tq")&&!t.closest(".dpp")||document.querySelector(".swing"))return;
+ var RW=".hrw,.ixr,.str,summary,.nal,.trb,.jrr,.ind,.cfsw,.cb,.bal",RC=".card,.tl,.list,.wl,.dets,.tqs";
+ /* the shape is measured from the card, so every kind of row lines up with its edges */
+ function rowOn(r){[].forEach.call(document.querySelectorAll(".rpl"),function(x){x.parentNode.classList.remove("rprs");x.remove()});var c=r.closest(RC);if(!c||!r.isConnected)return;var z=parseFloat(document.documentElement.style.zoom)||1,a=r.getBoundingClientRect(),b=c.getBoundingClientRect(),g=getComputedStyle(c),i=document.createElement("i"),S=function(k,v){i.style.setProperty(k,v.toFixed(1)+"px")};i.className="rpl";i.setAttribute("aria-hidden","true");
+  S("--pl",(b.left-a.left)/z);S("--pr",(a.right-b.right)/z);S("--rt",Math.max(0,parseFloat(g.borderTopLeftRadius)-(a.top-b.top)/z));S("--rb",Math.max(0,parseFloat(g.borderBottomLeftRadius)-(b.bottom-a.bottom)/z));r.classList.add("rprs");r.appendChild(i)}
+ function rowOff(r){var i=r.querySelector(":scope>.rpl");if(!i){r.classList.remove("rprs");return}i.classList.add("x");setTimeout(function(){if(i.parentNode==r){i.remove();r.classList.remove("rprs")}},190)}
+ function pOn(q){q.c=="rprs"?rowOn(q.e):q.e.classList.add(q.c)}function pOff(q){q.c=="rprs"?rowOff(q.e):q.e.classList.remove(q.c)}
+ var P=null;function off(tap){if(!P)return;var q=P;P=null;clearTimeout(q.t);if(q.on)setTimeout(function(){pOff(q)},Math.max(0,130-(performance.now()-q.on)));else if(tap===true){pOn(q);setTimeout(function(){pOff(q)},130)}}
+ document.addEventListener("pointerdown",function(e){off();var o=dpVal(),t=e.target;if(!dpOn()||o.t=="none"||!o.dk||!t.closest)return;var r=t.closest(RW),c=t.closest(r?RC:".card,.tl,.list,.wl,.dets"),b=t.closest("button");if(r&&(r.tagName=="DETAILS"||r.matches(".off,:disabled")))return;if(!c||!r&&t.closest(".tq")&&!t.closest(".dpp")||document.querySelector(".swing"))return;
   if(r&&t.closest("input,select,.chs"))return;if(!r&&t.closest(".chart,#chsv,input,select,textarea,label,a,.seg,.rngb,.rg,.chs"))return;if(b&&b!=r&&b!=c)return;
   /* boxes with the app's own keyboard let taps through, so look for one under the finger */
   if([].some.call(c.querySelectorAll("input,select,textarea"),function(i){var z=i.getBoundingClientRect();return z.width&&e.clientX>=z.left&&e.clientX<=z.right&&e.clientY>=z.top&&e.clientY<=z.bottom}))return;
   if(o.t=="open"&&!r&&!c.matches("button,[role=button]")&&!t.closest(".dpp"))return;
-  var q=P={e:r||c,c:r?"rprs":"prs",x:e.clientX,y:e.clientY,on:0};q.t=setTimeout(function(){q.on=performance.now();q.e.classList.add(q.c)},70)},true);
+  var q=P={e:r||c,c:r?"rprs":"prs",x:e.clientX,y:e.clientY,on:0};q.t=setTimeout(function(){q.on=performance.now();pOn(q)},70)},true);
  document.addEventListener("pointermove",function(e){if(P&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>8)off()},{passive:true,capture:true});
  document.addEventListener("pointerup",function(){off(true)},true);["pointercancel","scroll"].forEach(function(t){document.addEventListener(t,function(){off()},true)})})();
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-28 16:33";
+var APPV="2026-12-28 18:25";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+vTm(APPV)+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 var UPC=null,UPT=0;function updTxt(f){if(f||!UPC||Date.now()-UPT>6e4){UPT=Date.now();UPC=fetch(location.pathname+"?c="+UPT,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()});UPC.catch(function(){UPC=null})}return UPC}
 function updCheck(f){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
