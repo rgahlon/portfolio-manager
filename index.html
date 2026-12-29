@@ -541,6 +541,16 @@ html[data-dpt][data-dpm] .toast{box-shadow:var(--d-bar)}
 .owdr{margin:-20px 10px 0;padding:20px var(--pad-card) 0;background:linear-gradient(var(--owz),var(--owz)),var(--card);border-radius:0 0 var(--r-card) var(--r-card);box-shadow:inset 0 28px 9px -8px var(--ows)}
 .owb{height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}.owdr.on .owb{height:auto}.owb>*{flex:none;padding:8px 0 0}.owb .owk>div:first-child{border-top:0}
 .owg2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:100%;min-height:50px;font-size:14px;font-weight:600;color:var(--ink);touch-action:none}.owg2 i{width:36px;height:4px;border-radius:9px;background:var(--mu);opacity:.6}
+/* ===== glint: the layer over a row of separate buttons while the choice moves ===== */
+.sfv{isolation:isolate}.sfv::before{opacity:0!important}.sfv>button,.sfv.hl>button.on{background:transparent!important;border-color:transparent!important;color:transparent!important;box-shadow:none!important}
+.sfo{position:absolute;left:0;top:0;z-index:4;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}.chips.acb.sfv::after{z-index:5}
+.sfo b{position:absolute;white-space:nowrap}.sfo u{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:99px;box-sizing:border-box}
+.sfo .dk{background:var(--rb);color:var(--rc);border:1px solid var(--rl)}.sfo .wh{background:var(--ink);color:var(--bg)}.sfo .gw{overflow:hidden}
+.sfo s{position:absolute;inset:0;background:linear-gradient(90deg,transparent 15%,var(--ac) 50%,transparent 85%);background:linear-gradient(90deg,transparent 15%,color-mix(in srgb,var(--ac) 70%,var(--ink)) 50%,transparent 85%)}
+.sfo .rm{border:1.5px solid var(--ac);border-color:color-mix(in srgb,var(--ac) 45%,var(--ink));box-shadow:0 0 9px 1px var(--ac);box-shadow:0 0 9px 1px color-mix(in srgb,var(--ac) 75%,transparent)}
+html[data-dk="0"] .sfo s{background:linear-gradient(90deg,transparent 10%,color-mix(in srgb,var(--ac) 38%,transparent) 50%,transparent 90%)}
+html[data-dk="0"] .sfo .rm{border-color:color-mix(in srgb,var(--ac) 65%,var(--card));box-shadow:0 0 7px 0 color-mix(in srgb,var(--ac) 32%,transparent)}
+.itp{padding-top:8px;padding-bottom:8px;margin-top:-6px;margin-bottom:6px}
 </style></head><body>
 <script>
 /* ===== opening animation (cold start from the Home Screen) ===== */
@@ -1198,7 +1208,7 @@ function render(){var _sy=window.pageYOffset,t=TAB,v=$("view"),hd=$("tr2h"),cu0=
 document.addEventListener("click",function(e){var b=e.target.closest("button,a,.chs");if(!b)return;var d=b.dataset;if(feeAct(e))return;if(d.cmp){if(d.cmp=="o")qOpen("cmp",{on:S.benches.slice(),tk:""});return}
  if(d.chm){var nc=d.chm=="d"?"d":"p";if(nc!=CHM)SLA.chs=true;CHM=nc;ls("pmB-chm",CHM);render();return}if(d.hv){if(HIDV&&pinOn()){pinAsk(pinUnhide);return}HIDV=!HIDV;ls("pmB-hv",HIDV?"1":"0");render();return}if(d.acf!==undefined){accGo(d.acf===""?null:accts()[+d.acf]||null);return}if(d.acc){acctAct(d.acc);return}
  if(d.t){if(d.t=="i"&&TAB=="i")ITP="ov";TAB=d.t;closeStock();render();window.scrollTo(0,0)}else if(d.c){var cc=d.c!=S.disp;S.disp=d.c;ls(DPK,d.c);if(cc)SLA.cur=SLA.scur=true;render()}else if(d.rg){if(d.rg!=RNG){SLA.rg=true;MPNEXT=true}RNG=d.rg;render()}else if(d.stock){openStock(d.stock)}else if(d.close)closeStock();
- else if(d.iws){IW.side=d.iws;Array.prototype.forEach.call($("iws").children,function(x){x.classList.toggle("on",x.dataset.iws==IW.side)});iWR(iHold())}else if(d.wc!==undefined){WCAT=d.wc;WSEL=null;render()}
+ else if(d.iws){IW.side=d.iws;Array.prototype.forEach.call($("iws").children,function(x){x.classList.toggle("on",x.dataset.iws==IW.side)});iWR(iHold())}else if(d.wc!==undefined){if(WCAT!=d.wc)SLA.rg=true;WCAT=d.wc;WSEL=null;render()}
  else if(d.act=="reload"){if(isDirty()){toast("You have unsaved changes. Save or Undo them first.");return}loadAll(true).then(function(r){if(r!==false&&LOADED)toast(ST?"Loaded the last run ("+tmN(ST.asof)+").":"Loaded.")})}else if(d.act=="run")runCheck();
  else if(d.act=="connect"){G.repo=$("crepo").value.trim();G.token=$("ctok").value.trim();G.branch=$("cbr").value.trim()||"main";G.run=!!($("grun")&&$("grun").checked);gsave2();LOADERR="";closeSettings();loadAll()}
  else if(d.act=="disc"){G.token="";gsave2();try{localStorage.removeItem(CK.b);localStorage.removeItem(CK.s);localStorage.removeItem(CK.k)}catch(x){}S={v:2,iv:"1d",t:[]};ST=null;LOADED=false;LOADERR="";closeSettings();render()}});
@@ -1242,15 +1252,36 @@ function sfNow(id){var s=SFT[id];if(!s)return null;var t=sfT(s)/s.d;return t<1?s
 function sfSame(a,b){return Math.abs(a.l-b.l)<.6&&Math.abs(a.w-b.w)<.6&&Math.abs(a.t-b.t)<1.5&&Math.abs(a.h-b.h)<3}
 function sfStop(id){var s=SFT[id];if(!s)return;delete SFT[id];s.an.forEach(function(n){try{n.onfinish=null;n.cancel()}catch(e){}});if(s.m)sfDn(s.el)}
 /* the button shapes of a chip row, copied under the pill while it moves */
-function sfDn(el){el.classList.remove("sfm");var l=el.querySelector(".sfl");if(l)l.remove()}
+/* GLINT: rows of separate buttons (accounts, Insights topics, watchlist categories). A layer of whole buttons covers the row while it moves: the old one empties,
+   a glint runs along the button edges, the new one fills. Nothing white shows between buttons. SFP = how full the old button is when a new tap interrupts a move. */
+var SFP=1;
+function sfRow(el){return el.matches&&el.matches(".chips,.rg.left")}
+function sfCl(v){return Math.max(0,Math.min(1,v))}
+function sfHp(v){return Math.pow(Math.sin(Math.PI*sfCl(v)),2)}
+function sfFl(t){return 1-Math.pow(1-sfCl((t-.38)/.4),2)}
+function sfGl(el,on,off,go){var B=sfBtns(el),c=getComputedStyle(off),n=30,m=null,io=B.indexOf(off),ii=B.indexOf(on),D=ii>io?1:-1,N=Math.abs(ii-io),p0=SFP,f=function(v){return v.toFixed(2)+"px"},L=document.createElement("span");
+ var fr=function(F){var K=[],i,o;for(i=0;i<=n;i++){o=F(i/n);o.offset=i/n;K.push(o)}return K};
+ [["--rb",c.backgroundColor],["--rc",c.color],["--rl",c.borderTopColor]].forEach(function(x){el.style.setProperty(x[0],x[1])});
+ L.className="sfo";L.setAttribute("aria-hidden","true");L.style.width=Math.max(el.scrollWidth,el.clientWidth)+"px";L.style.height=el.clientHeight+"px";
+ var mv=B.map(function(z,ix){var e=document.createElement("b"),q=getComputedStyle(z),w="",W=z.offsetWidth,k=(ix-io)*D,end=z==on||z==off;[].forEach.call(z.childNodes,function(x){if(x.nodeType==3)w+=x.nodeValue});w=w||z.textContent;
+  e.style.cssText="left:"+z.offsetLeft+"px;top:"+z.offsetTop+"px;width:"+W+"px;height:"+z.offsetHeight+"px;font-family:"+q.fontFamily+";font-size:"+q.fontSize+";font-weight:"+q.fontWeight+";line-height:"+q.lineHeight+";letter-spacing:"+q.letterSpacing;
+  var fc=function(cl,x){var u=document.createElement("u");u.className=cl;u.textContent=x;e.appendChild(u);return u},wipe=function(v,out){var a=f(W*(1-v)),b=f(-W*(1-v)),r=(D>0)!=out;return{clipPath:"inset(0px "+(r?a:b)+" 0px "+(r?b:a)+" round 99px)"}};
+  fc("dk",w);L.appendChild(e);return function(){
+   if(end){var y=go(fc("wh",w),fr(function(v){return z==on?wipe(sfFl(v),false):wipe(p0*(1-sfIo(sfCl(v/.36))),true)}));if(z==on)m=y}
+   if(k<0||k>N)return;var t0=.08+.36*k/N;
+   if(!end){var g=document.createElement("s");fc("gw","").appendChild(g);go(g,fr(function(v){var q=sfCl((v-t0)/.34);return{transform:"translateX("+f(D*W*(2*q-1))+")",opacity:.6*sfHp(q)}}))}
+   go(fc("rm",""),fr(function(v){return{opacity:sfHp((v-t0+.04)/.5)}}))}});
+ el.appendChild(L);el.classList.add("sfv");mv.forEach(function(x){x()});return m}
+function sfDn(el){var o=el.querySelector(".sfo");if(o)o.remove();el.classList.remove("sfv");el.classList.remove("sfm");var l=el.querySelector(".sfl");if(l)l.remove()}
 function sfUp(el){if(el.classList.contains("chips")&&!el.querySelector(".sfl")){var R=el.getBoundingClientRect(),k=el.offsetWidth/(R.width||1),h="";sfBtns(el).forEach(function(b){var r=b.getBoundingClientRect(),w=r.width*k,f=Math.abs(w-b.offsetWidth)<=.6,v=f?[(r.left-R.left)*k+el.scrollLeft,(r.top-R.top)*k,w,r.height*k]:[b.offsetLeft,b.offsetTop,b.offsetWidth,b.offsetHeight];h+='<i style="left:'+v[0].toFixed(2)+"px;top:"+v[1].toFixed(2)+"px;width:"+v[2].toFixed(2)+"px;height:"+v[3].toFixed(2)+'px"></i>'});var l=document.createElement("span");l.className="sfl";l.setAttribute("aria-hidden","true");l.innerHTML=h;el.appendChild(l)}el.classList.add("sfm")}
 /* words in a chip row turn dark exactly while the pill is behind them */
 function sfWd(el,a,b,W,x,c1,c0,go){var P=function(c){return(c.match(/[\d.]+/g)||[]).slice(0,3).map(Number)},A=P(c0),B=P(c1);if(A.length<3||B.length<3)return false;sfBtns(el).forEach(function(z){var g=slGeom(el,z);if(!g)return;var l=g.l+g.w*.25,w=g.w*.5,K=[],hit=0,n=30;for(var i=0;i<=n;i++){var q=sfAt(a,b,i/n,W,x),v=Math.max(0,Math.min(1,(Math.min(l+w,q.l+q.w)-Math.max(l,q.l))/w));if(v>0)hit=1;K.push({color:"rgb("+A.map(function(m,j){return Math.round(m+(B[j]-m)*v)}).join(",")+")",offset:i/n})}if(hit)go(z,K)});return true}
 /* move el (or its pseudo element ps) from a to b. o: x flatten, u unit, m lift over button backgrounds, on/off the two buttons whose words change colour. Gives back how long it has left */
 function sfGo(el,ps,id,a,b,W,o){o=o||{};var s=SFT[id],now=sfNow(id),e0=0,x=o.x||1,u=o.u||"%";
- if(now){if(sfSame(s.b,b)){if(s.el===el)return s.d-sfT(s);a=s.a;e0=sfT(s)}else a=now}sfStop(id);if(!SOFT||RM()||!el.animate||sfSame(a,b))return 0;
+ if(now){if(sfSame(s.b,b)){if(s.el===el)return s.d-sfT(s);a=s.a;e0=sfT(s)}else a=now}SFP=s&&now&&!sfSame(s.b,b)?sfFl(sfT(s)/s.d):1;sfStop(id);if(!SOFT||RM()||!el.animate||sfSame(a,b))return 0;
  var far=Math.abs(b.l-a.l)*W/100,d=360+Math.min(120,far*.35),K=[],i,q,n=30,an=[],go=function(e,k,p){var y={duration:d,easing:"linear"};if(p)y.pseudoElement=p;var z=e.animate(k,y);if(e0>1)z.currentTime=e0;an.push(z);return z};
  for(i=0;i<=n;i++){q=sfAt(a,b,i/n,W,x);K.push({left:q.l.toFixed(3)+u,width:q.w.toFixed(3)+u,top:q.t.toFixed(3)+u,height:q.h.toFixed(3)+u,transform:"none",offset:i/n})}
+ if(o.on&&o.off&&sfRow(el)){d=460;try{sfDn(el);var tm=sfGl(el,o.on,o.off,go);if(tm){SFT[id]={a:a,b:b,W:W,x:x,mn:tm,d:d,el:el,an:an,m:1};tm.onfinish=function(){if(SFT[id]&&SFT[id].el===el)sfStop(id);else sfDn(el)};return d-e0}}catch(e){}an.forEach(function(z){z.cancel()});an.length=0;sfDn(el)}
  try{if(o.on&&o.off){var c1=getComputedStyle(o.on).color,c0=getComputedStyle(o.off).color;if(!(el.classList.contains("chips")&&sfWd(el,a,b,W,x,c1,c0,go))){go(o.on,[{color:c0},{color:c0,offset:.36},{color:c1,offset:.7},{color:c1}]);go(o.off,[{color:c1},{color:c1,offset:.12},{color:c0,offset:.42},{color:c0}])}}
   if(o.m)sfUp(el);var m=go(el,K,ps);SFT[id]={a:a,b:b,W:W,x:x,mn:m,d:d,el:el,an:an,m:o.m};m.onfinish=function(){if(SFT[id]&&SFT[id].el===el)sfStop(id);else if(o.m)sfDn(el)}}catch(e){an.forEach(function(z){z.cancel()});if(o.m)sfDn(el);return 0}
  return d-e0}
@@ -2712,7 +2743,7 @@ function dpUI(){var e=$("dpsv"),o=dpVal(),d=dpDef();if(e)e.textContent=dpSt();if
  document.addEventListener("pointermove",function(e){if(P&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>8)off()},{passive:true,capture:true});
  document.addEventListener("pointerup",function(){off(true)},true);["pointercancel","scroll"].forEach(function(t){document.addEventListener(t,function(){off()},true)})})();
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-29 14:32";
+var APPV="2026-12-29 15:47";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+vTm(APPV)+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 var UPC=null,UPT=0;function updTxt(f){if(f||!UPC||Date.now()-UPT>6e4){UPT=Date.now();UPC=fetch(location.pathname+"?c="+UPT,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()});UPC.catch(function(){UPC=null})}return UPC}
 function updCheck(f){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
