@@ -466,8 +466,8 @@ html[data-dpt] :is(#view,#sheet,#sheet2,.dpp) :is(.card,.tl:not(.kv *),.list,.wl
 html[data-dpt] :is(#view,#sheet,#sheet2,.dpp) :is(.card,.tl,.list,.wl,.dets).prs{transform:scale(calc(1 - .036*var(--dk)))!important;box-shadow:var(--d-prs);filter:brightness(calc(1 - .12*var(--dk)));opacity:1!important}
 /* a pressed row: one shape behind it, edge to edge in its card, square except where the card's own corners are */
 html[data-dpr] :is(.hrw,.ixr,.str,summary,.nal,.trb,.jrr,.ind,.cfsw,.cb,.bal):active:not(:disabled),html[data-dpr] .hrw.d-hold{transform:none!important;filter:none!important;opacity:1!important}
-html[data-dpt] .rprs{position:relative;isolation:isolate}
-.rpl{position:absolute;z-index:-1;top:0;bottom:0;left:var(--pl,0);right:var(--pr,0);margin:0;border-radius:var(--rt,0) var(--rt,0) var(--rb,0) var(--rb,0);pointer-events:none;background:rgba(0,0,0,calc(.36*var(--dk)));box-shadow:inset 0 2px 5px rgba(0,0,0,calc(.6*var(--dk)));animation:rpl .1s ease;transition:opacity .18s ease}.rpl.x{opacity:0}
+html[data-dpt] .rprs{position:relative}html[data-dpt] .rprh{isolation:isolate}
+.rpl{position:absolute;z-index:-1;top:0;bottom:var(--pb,0);left:var(--pl,0);right:var(--pr,0);margin:0;border-radius:var(--rt,0) var(--rt,0) var(--rb,0) var(--rb,0);pointer-events:none;background:rgba(0,0,0,calc(.36*var(--dk)));box-shadow:inset 0 2px 5px rgba(0,0,0,calc(.6*var(--dk)));animation:rpl .1s ease;transition:opacity .18s ease}.rpl.x{opacity:0}
 html[data-dk="0"] .rpl{background:color-mix(in srgb,var(--ac) calc(18%*var(--dk)),transparent);box-shadow:inset 0 1px 4px rgba(15,25,60,calc(.36*var(--dk)))}
 @keyframes rpl{from{opacity:0}}
 .pbt{border-radius:99px}
@@ -2608,7 +2608,7 @@ doc.addEventListener("click",function(ev){var b=null,w;if(off()||!ev.target.clos
  if(rows){extra=was.map(function(n){return H(n)})}
  requestAnimationFrame(function(){var q=doc.querySelector(k);if(!q)return;var now=parts(q,w),t=top(q,w);
   if(rows){if(now.length>n0)open(now.slice(n0),q,true);else if(now.length<n0){var g=was.slice(now.length);shut(g,q,true,extra.slice(now.length).reduce(function(a,c){return a+c},0))}return}
-  if(now.length&&!n0){open(now,t);if(old){var oq=doc.querySelector(ok);if(oq&&!parts(oq,w).length)shut([old],oq,false,oh)}}else if(!now.length&&n0)shut(was,t,false,hs);
+  if(now.length&&!n0){open(now,t);if(old){var oq=doc.querySelector(ok);if(oq&&!parts(oq,w).length)shut([old],oq,false,oh)}}else if(!now.length&&n0){shut(was,t,false,hs);if(w!="rows"&&window.rowShut)rowShut(q,hs,dur(hs),ez())}
   var v=q.querySelector(".chv");if(v&&v.animate)v.animate([{transform:now.length?"rotate(45deg) translate(-2px,-2px)":"rotate(-135deg) translate(-1px,-1px)"},{transform:getComputedStyle(v).transform}],{duration:dur(120),easing:ez()})})},true);
 })();
 /* ===== depth: sunken boxes, raised cards and buttons (Settings, Depth) =====
@@ -2640,21 +2640,29 @@ function dpUI(){var e=$("dpsv"),o=dpVal(),d=dpDef();if(e)e.textContent=dpSt();if
  /* a touched card sinks, as a button does. A stock row or a Settings row sinks by itself. Not while scrolling, on a chart, or on something inside with its own press */
  var RW=".hrw,.ixr,.str,summary,.nal,.trb,.jrr,.ind,.cfsw,.cb,.bal",RC=".card,.tl,.list,.wl,.dets,.tqs";
  /* the shape is measured from the card, so every kind of row lines up with its edges */
- function rowOn(r){[].forEach.call(document.querySelectorAll(".rpl"),function(x){x.parentNode.classList.remove("rprs");x.remove()});var c=r.closest(RC);if(!c||!r.isConnected)return;var z=parseFloat(document.documentElement.style.zoom)||1,a=r.getBoundingClientRect(),b=c.getBoundingClientRect(),g=getComputedStyle(c),i=document.createElement("i"),S=function(k,v){i.style.setProperty(k,v.toFixed(1)+"px")};i.className="rpl";i.setAttribute("aria-hidden","true");
-  S("--pl",(b.left-a.left)/z);S("--pr",(a.right-b.right)/z);S("--rt",Math.max(0,parseFloat(g.borderTopLeftRadius)-(a.top-b.top)/z));S("--rb",Math.max(0,parseFloat(g.borderBottomLeftRadius)-(b.bottom-a.bottom)/z));r.classList.add("rprs");r.appendChild(i)}
- function rowOff(r){var i=r.querySelector(":scope>.rpl");if(!i){r.classList.remove("rprs");return}i.classList.add("x");setTimeout(function(){if(i.parentNode==r){i.remove();r.classList.remove("rprs")}},190)}
+ function rowClr(i){(i._e||[]).forEach(function(x){x.classList.remove("rprs","rprh")});i.remove()}
+ /* what is open under a row that the app redraws: the indicators, and a stock in the closing brief */
+ function rowExt(r){var n=r.nextElementSibling;return n&&(r.matches(".ind")&&n.classList.contains("gp")||r.matches(".cb")&&n.classList.contains("cbx"))?n:null}
+ /* an open section sinks as one piece. The shape sits in its heading but is sized by the section, so it shrinks with the fold */
+ function rowOn(r,h){[].forEach.call(document.querySelectorAll(".rpl"),rowClr);var c=r.closest(RC);if(!c||!r.isConnected)return;var D=r.tagName=="SUMMARY"?r.parentNode:null,e=D?null:rowExt(r),B=D||r,H=D||(e||h?r.parentNode:r),z=parseFloat(document.documentElement.style.zoom)||1,a=B.getBoundingClientRect(),b=c.getBoundingClientRect(),g=getComputedStyle(c),i=document.createElement("i"),S=function(k,v){i.style.setProperty(k,v.toFixed(1)+"px")},x=h||(e?(e.getBoundingClientRect().bottom-a.bottom)/z:0);lo=(b.bottom-a.bottom)/z-(h?0:x);i.className="rpl";i.setAttribute("aria-hidden","true");
+  /* an open section that ends its card takes the card's last few pixels too */
+  if(D&&D.open&&lo>0&&lo<=18)x+=lo;
+  S("--pl",(b.left-a.left)/z);S("--pr",(a.right-b.right)/z);if(x&&!h)S("--pb",-x);S("--rt",Math.max(0,parseFloat(g.borderTopLeftRadius)-(a.top-b.top)/z));S("--rb",Math.max(0,parseFloat(g.borderBottomLeftRadius)-(b.bottom-a.bottom)/z+(h?0:x)));B.classList.add("rprs");H.classList.add("rprh");i._e=[B,H];r.appendChild(i);return i}
+ function rowOff(r,w){var i=r.querySelector(":scope>.rpl"),D=r.tagName=="SUMMARY"?r.parentNode:null;if(!i)return;if(D&&(D.classList.contains("clx")||D.open&&!w)){setTimeout(function(){rowOff(r,1)},D.classList.contains("clx")?30:60);return}i.classList.add("x");setTimeout(function(){if(i.parentNode==r)rowClr(i)},190)}
+ /* the app redrew the row while it was closing: carry the shape over and close it with the fold */
+ window.rowShut=function(q,h,d,ez){if(!document.documentElement.dataset.dpr||!q.matches(RW))return;var i=rowOn(q,h);if(!i)return;i.style.animation="none";i.animate([{bottom:-h+"px"},{bottom:"0px"}],{duration:d,easing:ez});setTimeout(function(){rowOff(q)},d)};
  function pOn(q){q.c=="rprs"?rowOn(q.e):q.e.classList.add(q.c)}function pOff(q){q.c=="rprs"?rowOff(q.e):q.e.classList.remove(q.c)}
  var P=null;function off(tap){if(!P)return;var q=P;P=null;clearTimeout(q.t);if(q.on)setTimeout(function(){pOff(q)},Math.max(0,130-(performance.now()-q.on)));else if(tap===true){pOn(q);setTimeout(function(){pOff(q)},130)}}
  document.addEventListener("pointerdown",function(e){off();var o=dpVal(),t=e.target;if(!dpOn()||o.t=="none"||!o.dk||!t.closest)return;var r=t.closest(RW),c=t.closest(r?RC:".card,.tl,.list,.wl,.dets"),b=t.closest("button");if(r&&(r.tagName=="DETAILS"||r.matches(".off,:disabled")))return;if(!c||!r&&t.closest(".tq")&&!t.closest(".dpp")||document.querySelector(".swing"))return;
   if(r&&t.closest("input,select,.chs"))return;if(!r&&t.closest(".chart,#chsv,input,select,textarea,label,a,.seg,.rngb,.rg,.chs"))return;if(b&&b!=r&&b!=c)return;
   /* boxes with the app's own keyboard let taps through, so look for one under the finger */
-  if([].some.call(c.querySelectorAll("input,select,textarea"),function(i){var z=i.getBoundingClientRect();return z.width&&e.clientX>=z.left&&e.clientX<=z.right&&e.clientY>=z.top&&e.clientY<=z.bottom}))return;
+  if([].some.call(c.querySelectorAll("input,select,textarea"),function(i){var z=i.getBoundingClientRect();return z.width&&!i.closest("details:not([open])")&&e.clientX>=z.left&&e.clientX<=z.right&&e.clientY>=z.top&&e.clientY<=z.bottom}))return;
   if(o.t=="open"&&!r&&!c.matches("button,[role=button]")&&!t.closest(".dpp"))return;
   var q=P={e:r||c,c:r?"rprs":"prs",x:e.clientX,y:e.clientY,on:0};q.t=setTimeout(function(){q.on=performance.now();pOn(q)},70)},true);
  document.addEventListener("pointermove",function(e){if(P&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>8)off()},{passive:true,capture:true});
  document.addEventListener("pointerup",function(){off(true)},true);["pointercancel","scroll"].forEach(function(t){document.addEventListener(t,function(){off()},true)})})();
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-28 18:25";
+var APPV="2026-12-28 19:45";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+vTm(APPV)+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 var UPC=null,UPT=0;function updTxt(f){if(f||!UPC||Date.now()-UPT>6e4){UPT=Date.now();UPC=fetch(location.pathname+"?c="+UPT,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()});UPC.catch(function(){UPC=null})}return UPC}
 function updCheck(f){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
