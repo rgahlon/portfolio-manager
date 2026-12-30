@@ -542,6 +542,7 @@ html[data-dpt][data-dpm] .toast{box-shadow:var(--d-bar)}
 .owb{height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}.owdr.on .owb{height:auto}.owb>*{flex:none;padding:8px 0 0}.owb .owk>div:first-child{border-top:0}
 .owg2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:100%;min-height:50px;font-size:14px;font-weight:600;color:var(--ink);touch-action:none}.owg2 i{width:36px;height:4px;border-radius:9px;background:var(--mu);opacity:.6}
 /* ===== glint: the layer over a row of separate buttons while the choice moves ===== */
+.sfm button.on{box-shadow:none!important}html[data-dpt][data-dpb] .sfm::before{box-shadow:var(--d-sm)}
 .sfv{isolation:isolate}.sfv::before{opacity:0!important}.sfv>button,.sfv.hl>button.on{background:transparent!important;border-color:transparent!important;color:transparent!important;box-shadow:none!important}
 .sfo{position:absolute;left:0;top:0;z-index:4;pointer-events:none}.chips.acb.sfv::after{z-index:5}
 .sfo b{position:absolute;white-space:nowrap}.sfo u{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:99px;box-sizing:border-box}
@@ -1282,7 +1283,7 @@ function sfGo(el,ps,id,a,b,W,o){o=o||{};var s=SFT[id],now=sfNow(id),e0=0,x=o.x||
  var far=Math.abs(b.l-a.l)*W/100,d=360+Math.min(120,far*.35),K=[],i,q,n=30,an=[],go=function(e,k,p){var y={duration:d,easing:"linear"};if(p)y.pseudoElement=p;var z=e.animate(k,y);if(e0>1)z.currentTime=e0;an.push(z);return z};
  for(i=0;i<=n;i++){q=sfAt(a,b,i/n,W,x);K.push({left:q.l.toFixed(3)+u,width:q.w.toFixed(3)+u,top:q.t.toFixed(3)+u,height:q.h.toFixed(3)+u,transform:"none",offset:i/n})}
  if(o.on&&o.off&&sfRow(el)){d=460;try{sfDn(el);var tm=sfGl(el,o.on,o.off,go);if(tm){SFT[id]={a:a,b:b,W:W,x:x,mn:tm,d:d,el:el,an:an,m:1};tm.onfinish=function(){if(SFT[id]&&SFT[id].el===el)sfStop(id);else sfDn(el)};return d-e0}}catch(e){}an.forEach(function(z){z.cancel()});an.length=0;sfDn(el)}
- try{if(o.on&&o.off){var c1=getComputedStyle(o.on).color,c0=getComputedStyle(o.off).color;if(!(el.classList.contains("chips")&&sfWd(el,a,b,W,x,c1,c0,go))){go(o.on,[{color:c0},{color:c0,offset:.36},{color:c1,offset:.7},{color:c1}]);go(o.off,[{color:c1},{color:c1,offset:.12},{color:c0,offset:.42},{color:c0}])}}
+ try{if(o.on&&o.off){var c1=getComputedStyle(o.on).color,c0=getComputedStyle(o.off).color;if(!(sfWd(el,a,b,W,x,c1,c0,go))){go(o.on,[{color:c0},{color:c0,offset:.36},{color:c1,offset:.7},{color:c1}]);go(o.off,[{color:c1},{color:c1,offset:.12},{color:c0,offset:.42},{color:c0}])}}
   if(o.m)sfUp(el);var m=go(el,K,ps);SFT[id]={a:a,b:b,W:W,x:x,mn:m,d:d,el:el,an:an,m:o.m};m.onfinish=function(){if(SFT[id]&&SFT[id].el===el)sfStop(id);else if(o.m)sfDn(el)}}catch(e){an.forEach(function(z){z.cancel()});if(o.m)sfDn(el);return 0}
  return d-e0}
 function sfBtns(c){return Array.prototype.slice.call(c.querySelectorAll("button"))}
@@ -2743,7 +2744,7 @@ function dpUI(){var e=$("dpsv"),o=dpVal(),d=dpDef();if(e)e.textContent=dpSt();if
  document.addEventListener("pointermove",function(e){if(P&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>8)off()},{passive:true,capture:true});
  document.addEventListener("pointerup",function(){off(true)},true);["pointercancel","scroll"].forEach(function(t){document.addEventListener(t,function(){off()},true)})})();
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-29 17:11";
+var APPV="2026-12-29 18:58";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+vTm(APPV)+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 var UPC=null,UPT=0;function updTxt(f){if(f||!UPC||Date.now()-UPT>6e4){UPT=Date.now();UPC=fetch(location.pathname+"?c="+UPT,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()});UPC.catch(function(){UPC=null})}return UPC}
 function updCheck(f){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
