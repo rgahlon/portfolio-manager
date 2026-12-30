@@ -335,7 +335,7 @@ html[data-dk="0"] .pill.u{color:color-mix(in srgb,var(--up) 78%,#000)}html[data-
 /* no line above the first row */
 .row+.al,.plbal+.plr,.ovh+.nal{border-top:0!important}
 /* anything that removes or deletes is red; the second tap is solid */
-.btn.rm{color:var(--dn)}.btn.rm.sure,.tqd.sure{background:var(--dn);border-color:var(--dn);color:var(--card)}.tqd.sure{border-radius:var(--r-box)}
+.btn.rm{color:var(--dn)}.wcb:has(.sure) [data-wx^=cu],.wcb:has(.sure) [data-wx^=cd]{display:none}.btn.sure,.tqd.sure{background:var(--dn);border-color:var(--dn);color:var(--card)}.tqd.sure{border-radius:var(--r-box)}
 /* pairs of buttons share the width */
 .cfbt .btn,.prb .btn{flex:1 1 0;min-width:max-content;min-height:44px}
 /* circles to pick one of two */
@@ -1036,6 +1036,20 @@ document.addEventListener("visibilitychange",function(){PXR.dn=false;if(!documen
 /* ===== Live US prices from Alpaca, asked for by this browser only while the app is open.
    LPX.raw is what the price job on GitHub saved and is never changed. ST is a copy of it with a newer price laid over a stock when Alpaca has one.
    The official close always comes from GitHub. Trades before 9:30 and after the close go to the pre-market and after-hours line only. */
+/* ===== every delete button: the first tap asks, the second one does it. Tapping anywhere else, or waiting 4 seconds, puts it back.
+   Alerts, trades, stocks and Recent alerts already ask in their own code; here they only get the same double-tap guard and time limit ===== */
+var TW={b:null,t:0,tm:0,to:0},TWS=[["[data-qcd]","delete"],['[data-ov="and"]',"delete"],["[data-fdel]","remove"],['[data-acc^="del|"]',""],['[data-wx^="cx|"]',""],['[data-wx^="del|"]',""],['[data-cfa^="rdel|"]',""],['[data-act="disc"]',""],['[data-lv="off"]',"turn off"]],
+ TWO='[data-te="del"],[data-ae="del"],[data-sx^="del|"],[data-hcl]';
+function twOff(){var b=TW.b;TW.b=null;clearTimeout(TW.tm);if(!b)return;b.innerHTML=b._h;b.classList.remove("sure");if(b._a==null)b.removeAttribute("aria-label");else b.setAttribute("aria-label",b._a)}
+function twOld(){if(typeof TE!="undefined"&&TE&&TE.cf){TE.cf=0;tqUp()}if(typeof AE!="undefined"&&AE&&AE.cf){AE.cf=0;aeUp()}if(SXC!=null){SXC=null;pgRe()}}
+document.addEventListener("click",function(e){var c=e.target.closest?e.target:null,b=null,l="";if(!c)return;TWS.forEach(function(x){var q=!b&&c.closest(x[0]);if(q){b=q;l=x[1]}});var o=!b&&c.closest(TWO),stop=function(){e.preventDefault();e.stopImmediatePropagation()};
+ if((b&&b===TW.b||o&&o.classList.contains("sure"))&&Date.now()-TW.t<350){stop();return}
+ if(o){twOff();clearTimeout(TW.to);if(!o.classList.contains("sure")){TW.t=Date.now();TW.to=setTimeout(twOld,4000)}return}
+ if(!b||b.disabled){twOff();return}
+ if(b===TW.b){twOff();return}
+ twOff();if(b.dataset.acc&&acctBlk(+b.dataset.acc.split("|")[1]))return;
+ stop();TW.b=b;TW.t=Date.now();b._h=b.innerHTML;b._a=b.getAttribute("aria-label");var t="Tap again"+(l?" to "+l:"");b.textContent=t;b.setAttribute("aria-label",b._a?t+". "+b._a:t);b.classList.add("sure");TW.tm=setTimeout(twOff,4000);
+ if(/^cx/.test(b.dataset.wx||"")){var nm=S.wcat[+b.dataset.wx.split("|")[1]],n=S.wl.filter(function(x){return S.wlc[x]===nm}).length;if(n)toast((n==1?"Its stock stays":"Its "+n+" stocks stay")+" on your watchlist with no category.")}},true);
 var LPX={raw:null,out:null,q:{},x:{},b:{},w:{},v:0,done:-1,ok:0,t:0,on:false,bad:"",off:{},wait:0,tm:0},LPK="pmB-alp";
 function lpxKey(){try{var k=JSON.parse(ls(LPK)||"null");return k&&k.k&&k.s?k:null}catch(e){return null}}
 /* New York trading day: when it closes in hours, or 0 when it is shut */
@@ -1251,6 +1265,7 @@ function acctSet(){var A=accts(),h='<div class="card"><h2>Accounts</h2>';
  if(!A.length)h+='<p class="mu">All your trades are in one account. Name it, then add more to see your holdings split by account.</p><button class="btn wide" data-acc="add">Name this account</button>';
  else{h+='<p class="mu">Trades with no account yet belong to '+esc(A[0])+'. Change a name here and every trade follows it.</p>'+A.map(function(a,i){var n=acctCnt(a);return'<div class="acrow"><input type="text" data-acn="'+i+'" value="'+esc(a)+'" maxlength="24" aria-label="Account name"><button class="btn g sm2 rm" data-acc="del|'+i+'" aria-label="Remove '+esc(a)+'">Remove</button></div><div class="mu sm acn">'+n+' trade'+(n==1?"":"s")+'</div>'}).join("")+'<button class="btn g wide" data-acc="add">+ Add account</button>'}
  return h+'</div>'}
+function acctBlk(i){var n=accts()[i],q=S.cf&&S.cf[n];return acctCnt(n)>0||!!(q&&((q.fl||[]).length||(q.rc||[]).length||q.cash&&(+q.cash.c||+q.cash.u)))}
 function acctAct(v){var a=v.split("|"),A=accts();if(a[0]=="add"){qOpen("acc",{nm:""});return}S.accts=A.slice();
  if(a[0]=="del"){var i=+a[1],nm2=S.accts[i];if(acctCnt(nm2)>0){toast("Move or delete this account's trades first.");return}var cq=S.cf&&S.cf[nm2];if(cq&&((cq.fl||[]).length||(cq.rc||[]).length||cq.cash&&(+cq.cash.c||+cq.cash.u))){toast("This account has deposits or cash entered. Remove those first, or rename the account.");return}if(S.cf)delete S.cf[nm2];S.accts.splice(i,1);if(ACF==nm2){ACF=null;ls("pmB-acf",null)}}
  openSettings();render();pillUI()}
@@ -2363,7 +2378,7 @@ function wxAct(v){wlFix();var a=v.split("|"),i=+a[1],c;
  if(a[0]=="lu"||a[0]=="ld"){var k=i+(a[0]=="lu"?-1:1);if(k>=0&&k<S.wl.length){c=S.wl[i];S.wl[i]=S.wl[k];S.wl[k]=c;wxDone()}return}
  if(a[0]=="cu"||a[0]=="cd"){var k=i+(a[0]=="cu"?-1:1);if(k>=0&&k<S.wcat.length){c=S.wcat[i];S.wcat[i]=S.wcat[k];S.wcat[k]=c;wxDone()}return}
  if(a[0]=="cr"){var old=S.wcat[i],nn=(prompt("Rename category",old)||"").trim().slice(0,30);if(nn&&nn!==old&&!S.wcat.some(function(x){return x.toLowerCase()==nn.toLowerCase()})){S.wcat[i]=nn;Object.keys(S.wlc).forEach(function(q){if(S.wlc[q]===old)S.wlc[q]=nn});if(WCAT===old)WCAT=nn;wxDone()}return}
- if(a[0]=="cx"){var nm=S.wcat[i],cnt=S.wl.filter(function(x){return S.wlc[x]===nm}).length;if(cnt&&!confirm("Delete the category "+nm+"? Its "+cnt+" stock"+(cnt==1?"":"s")+" stay on your watchlist with no category."))return;Object.keys(S.wlc).forEach(function(q){if(S.wlc[q]===nm)delete S.wlc[q]});S.wcat.splice(i,1);if(WCAT===nm)WCAT="";wxDone();return}
+ if(a[0]=="cx"){var nm=S.wcat[i],cnt=S.wl.filter(function(x){return S.wlc[x]===nm}).length;Object.keys(S.wlc).forEach(function(q){if(S.wlc[q]===nm)delete S.wlc[q]});S.wcat.splice(i,1);if(WCAT===nm)WCAT="";wxDone();return}
  if(a[0]=="del"){var sy2=S.wl[i];delete S.wlc[sy2];S.wl.splice(i,1);wxDone();return}
  if(a[0]=="pf"){var s3=S.wl[i];if(!s3)return;delete S.wlc[s3];S.wl.splice(i,1);if(!S.t.some(function(t){return t.sym.toUpperCase()==s3.toUpperCase()}))S.t.push(newStock(s3,true));toast("Added "+s3+" to your stocks. Open it to add trades.");wxDone()}}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-sx],[data-wx],[data-fxx],[data-hcl],[data-cfa]");if(!b||b.disabled)return;var d=b.dataset;
@@ -2874,7 +2889,7 @@ function dpUI(){var e=$("dpsv"),o=dpVal(),d=dpDef();if(e)e.textContent=dpSt();if
  document.addEventListener("pointermove",function(e){if(P&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>8)off()},{passive:true,capture:true});
  document.addEventListener("pointerup",function(){off(true)},true);["pointercancel","scroll"].forEach(function(t){document.addEventListener(t,function(){off()},true)})})();
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-30 11:03";
+var APPV="2026-12-30 12:59";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+vTm(APPV)+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 var UPC=null,UPT=0;function updTxt(f){if(f||!UPC||Date.now()-UPT>6e4){UPT=Date.now();UPC=fetch(location.pathname+"?c="+UPT,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()});UPC.catch(function(){UPC=null})}return UPC}
 function updCheck(f){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
