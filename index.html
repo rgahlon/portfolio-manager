@@ -3076,7 +3076,7 @@ function dpUI(){var e=$("dpsv"),o=dpVal(),d=dpDef();if(e)e.textContent=dpSt();if
  document.addEventListener("pointermove",function(e){if(P&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>8)off()},{passive:true,capture:true});
  document.addEventListener("pointerup",function(){off(true)},true);["pointercancel","scroll"].forEach(function(t){document.addEventListener(t,function(){off()},true)})})();
 /* ---------- app version + update check ---------- */
-var APPV="2027-01-01 10:08";
+var APPV="2027-01-01 11:24";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+vTm(APPV)+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 var UPC=null,UPT=0;function updTxt(f){if(f||!UPC||Date.now()-UPT>6e4){UPT=Date.now();UPC=fetch(location.pathname+"?c="+UPT,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()});UPC.catch(function(){UPC=null})}return UPC}
 function updCheck(f){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
@@ -3410,6 +3410,41 @@ html:root .ovsub{margin:0 0 16px}.owp p.mu:has(+label.fl),#ovb p.mu.sm:has(+.seg
 .owp p.mu+p.mu{margin-top:12px}#lvm~p.mu{margin-top:12px}.owp p.mu.sm:first-child:not(:last-child){margin-bottom:16px}
 .card>.btn.wide+small.mu{margin-top:10px}
 .tqc label{row-gap:3px}.tsn{padding-left:14px;padding-right:14px}
+/* THE REST: every screen not covered above */
+/* deposits and cash: each part is a category of its own */
+.owp .cfs{margin-top:24px;padding-top:16px}.owp .cfs>.lab{margin:0 0 8px!important}.owp .cfs>.lab:first-child{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:8px!important}
+.owp .cfs>*+.lab{margin-top:24px!important}.owp .cfs>.cfg2+label.fl{margin-top:16px!important}.owp .cfs>.cfsw+.cfg2{margin-top:16px!important}
+.owp .cfs .cfrd{margin-top:8px}.owp .cfs>.lab+.cfsw{margin-top:0}.owp .cfs>.lab+.cfbt{margin-top:0}.owp p.mu.sm:has(+.dsw){margin-bottom:16px!important}
+.owp .cfs .cfsw:not(.cfrd)+.cfsw{margin-top:12px}.owp .cfbt{margin-top:16px}.owp .dsw{margin-bottom:0}.owp label.cfsw.cfs{padding-top:12px}
+/* choices in a list */
+.owp .cfrd,.owp .cfrd.on{border:1px solid var(--ln)}.owp .cfrd.on{border-color:var(--ac)}.owp>.cfrd+.cfrd{margin-top:8px}.owp>.cfrd+p.mu{margin-top:16px}
+/* accounts, stocks, rate, commissions, backup, version */
+.acrow+.btn.wide,.acn+.btn.wide{margin-top:16px}.owp .fld+p.mu.sm{margin-top:8px}.owp p.mu.sm+.btn.wide{margin-top:16px}
+.owp .frm{margin:16px 0}.owp .frm .fg{gap:16px;margin:0}.owp .frm{padding:16px}.owp .frm .btn.rm{margin-top:16px}.owp .frm+.btn.wide{margin-top:16px}
+.owp .btn.wide+.lab{margin:24px 0 8px!important}.owp p.mu.sm:has(+.btn.wide){margin-bottom:0!important}
+.owp #updm{margin-top:12px!important}.owp #updm+div{margin-top:16px!important}.owp p.mu.sm:has(+.tzs){margin-bottom:16px!important}
+/* add forms: when you buy / when you sell are two categories */
+#qfb>.tqlb,#qfb>*>.tqlb:not(:first-child){margin-top:24px}.tqr>div+p{margin-top:0}
+/* arrange pages */
+.arc{margin-bottom:16px}.arg{gap:16px;margin-bottom:16px}.arg .arc{margin:0;padding:16px}.arh{margin-bottom:16px}.arh:has(+.ars){margin-bottom:4px}.ars{margin:0 0 16px}
+/* adjust the logo, PIN */
+#lgp .seg{margin:8px 0}#lgp .lf{margin-top:12px;gap:8px}.pinc+.pinh{margin-top:4px}
+/* alerts that fired */
+.al .ann{margin-bottom:-10px}.card>.row:has(+.al){margin-bottom:4px!important}.card>.al:not(.trb):last-child{padding-bottom:0}
+/* tidy-up, journal */
+.tdh{margin:24px 0 4px}.tdh:first-child{margin-top:0}.tdi:has(+.tdh){padding-bottom:0}.tdi p{margin-bottom:12px}
+.jre{padding-top:4px}.jrd{padding:16px 0}.jrs{gap:8px}.jrb{gap:8px}#ovb>.ovh:first-child{margin-top:0}
+/* what if, calendar, go back in time, past year */
+.brn~.wib:empty{margin:0}html:root .tqs .wic{margin-top:12px}.wsl .tqc label.w select{margin-top:0}.wsl .tqc{margin-top:12px}
+.csel{margin-top:12px}.csel h3{margin-bottom:0}.omd{margin:10px 0 16px}.ovh+p.mu{margin-top:4px}.tms{margin-top:12px}.tmp{margin-top:-4px}.ovh+div>p.mu:first-child{margin-top:4px}
+.rph~.btn.wide{margin-top:16px}#rps p{margin-bottom:0}#rps+.dwc{margin-top:-12px}
+/* after the review */
+.owp .frm:has(+.btn.wide){margin-bottom:0}.jrd:has(+.ovh){padding-bottom:0}
+.owp p.mu:has(+.btn.wide){margin-bottom:0!important}.owp p.mu+.btn.wide{margin-top:16px}
+.tdh+.tdi,.ovh+.jrd,.ovh+.jrr{padding-top:4px}.ovh+div>.wbr:first-child{padding-top:4px}
+#bkp p.mu.sm{margin-bottom:16px!important}.feerow{align-items:center}.owp .feerow .seg.seg{margin:0}.arg .arb button{flex:0 1 auto;min-width:0}.arg .arc{min-width:0}.in>.top2:has(+.chc){margin-bottom:24px}.owp .cfr{padding:16px;margin-bottom:12px}
+/* grain, motion, depth */
+.bgo .rpsl+.rpsl{margin-top:8px}.bgh+fieldset>.rpsl:first-child{margin-top:8px}.bgpw+.rpsl{margin-top:12px}.bgh+fieldset>.bgl:first-child{margin-top:12px}
 </style>
 <script id="design-protos">
 /* ===== DESIGN PROTOTYPES. Each block is switched by DF.<flag> (see DESIGN at the top of the first script). ===== */
