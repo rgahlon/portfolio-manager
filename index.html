@@ -777,7 +777,7 @@ rows.sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)});var mx=Math.max.app
 var up=0,dn=0,fl=0,gs=0,ls=0;rows.forEach(function(r){if(Math.abs(r.v)<.005)fl++;else if(r.v>0){up++;gs+=r.v}else{dn++;ls+=r.v}});
 var h='<div class="plh"><span class="mu">Today</span><div class="plb '+iCls(tot)+'">'+i$(tot,1)+'</div>'+(prev?'<div class="pls"><span class="plc '+iCls(tot)+'">'+(tot>=0?"▲ ":"▼ ")+Math.abs(tot/prev*100).toFixed(2)+'%</span>since yesterday\'s close</div>':"")+'</div>';
 if(rows.length)h+='<div class="plbal"><div class="pbl"><span>Gained <b class="up">'+i$(gs,1)+'</b></span><span>Lost <b class="dn">'+i$(ls,1)+'</b></span></div><div class="pbt">'+(gs>0?'<i class="up" style="flex:'+gs+'"></i>':"")+(ls<0?'<i class="dn" style="flex:'+(-ls)+'"></i>':"")+(gs<=0&&ls>=0?'<i class="fl" style="flex:1"></i>':"")+'</div><small class="mu">'+up+' stock'+(up==1?"":"s")+' up · '+dn+' down · '+fl+' flat</small></div>';
-h+=rows.map(function(r){var c=Math.abs(r.v)<.005?"fl":r.v>0?"up":"dn";return'<div class="plr"><b>'+icn(r.raw,icCol(r.raw))+'<span>'+esc(r.sym)+'</span></b><span class="v '+c+'">'+i$(r.v,1)+'</span><em class="pill '+c+'">'+(r.p!=null?pcs(r.p):"–")+'</em></div>'}).join("");
+h+=rows.map(function(r){var c=Math.abs(r.v)<.005?"fl":r.v>0?"up":"dn";return'<div class="plr"><b>'+icn(r.raw,icCol(r.raw))+'<span>'+esc(r.sym)+'</span></b><span class="v '+c+'">'+i$(r.v,1)+'</span><em class="pill '+(r.p==null?c:Math.abs(r.p)<.05?"fl":r.p>0?"up":"dn")+'">'+(r.p!=null?pcs(r.p):"–")+'</em></div>'}).join("");
 if(miss)h+='<small class="mu">'+miss+' stock'+(miss==1?"":"s")+' left out until a price from the last run is available.</small>';
 if(!rows.length&&!miss)h='<small class="mu">No prices yet.</small>';return h}
 /* history series, kept until anything it depends on changes: saved data (sig), account, currency or the price file */
@@ -852,7 +852,7 @@ var fd=function(i){return esc(iFd(SR.D[i]).replace(/, \d+$/,""))+" (year to date
 if(wy>=0)o.push(['Worst day, this year'+iChip("i","Info"),fd(wy),'<span class="dn">'+(wr2*100).toFixed(1)+"% · "+i$(SR.G[wy])+"</span>"]);
 if(by>=0)o.push(['Best day, this year'+iChip("i","Info"),fd(by),'<span class="up">+'+(br2*100).toFixed(1)+"% · "+i$(SR.G[by],1)+"</span>"]);
 var idx=1,pk=1,pkI=0,mdd=0,mI=0,mP=0,rec=null,mk=0;for(var i=1;i<N;i++){idx*=1+(R[i]||0);if(idx>=pk){pk=idx;pkI=i;if(mdd<0&&rec==null&&mk)rec=i}var dd=idx/pk-1;if(dd<mdd){mdd=dd;mI=i;mP=pkI;rec=null;mk=1}else if(mk&&rec==null&&idx>=pk)rec=i}
-if(mdd<-.005)o.push(['Largest drop from a peak'+(mdd<-.3?iChip("h","High"):mdd<-.15?iChip("w","Watch"):iChip("ok","OK")),"Peak "+iFd(SR.D[mP]).replace(/, \d+$/,"")+", low "+iFd(SR.D[mI]).replace(/, \d+$/,"")+(rec?", recovered "+iFd(SR.D[rec]).replace(/, \d+$/,""):", not recovered yet"),'<span class="dn">'+(mdd*100).toFixed(1)+"%</span>"])}
+if(mdd<-.005)o.push(['Largest drop from a peak'+(mdd<-.3?iChip("h","High"):mdd<-.15?iChip("w","Watch"):iChip("ok","OK")),"Peak "+iFd(SR.D[mP]).replace(/, \d+$/,"")+", low "+iFd(SR.D[mI]).replace(/, \d+$/,"")+(rec?", recovered "+iFd(SR.D[rec]).replace(/, \d+$/,""):", not recovered yet"),'<span class="dn">\u2212'+Math.abs(mdd*100).toFixed(1)+"%</span>"])}
 return'<small class="mu sub">How much could go wrong</small>'+ilsH(o)+(SR.D.length>30?"":'<small class="mu">Drop, swing and worst-day numbers appear once the price history is available.</small>')}
 function iSG(H){var tot=H.reduce(function(a,h){return a+h.mv},0)||1,rows=[],quiet=[];SGN=[];
 var share=function(a){return Math.round(a.reduce(function(s,x){return s+x.mv},0)/tot*100)};
@@ -888,7 +888,7 @@ function dvUp(H){var td=today(),lim=new Date(Date.now()+365*864e5).toISOString()
  if(!ev.length)return"";ev.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:(a.s<b.s?-1:1)});
  var mo=[],mi={},sn={};ev.forEach(function(e){var k=e.d.slice(0,7);if(!mi[k]){mi[k]={k:k,t:0,r:[]};mo.push(mi[k])}mi[k].t+=e.a;mi[k].r.push(e)});
  function blk(m){var y=+m.k.slice(0,4),mm=+m.k.slice(5,7)-1;return'<div class="dvmh"><b>'+IMO[mm]+" "+y+'</b><span class="mu">about '+iE$(m.t)+'</span></div>'+m.r.map(function(e){var dd=new Date(e.d+"T00:00:00");return'<div class="dvu"><div class="m"><b>'+esc(strip(e.s))+'</b> <span class="mu">'+IMO[dd.getMonth()]+" "+dd.getDate()+'</span>'+(e.acct?' <span class="ich">'+esc(e.acct)+'</span>':"")+'<div class="mu sm">'+esc(mny(+e.ps,e.qc))+" × "+n4(e.sh)+(e.note&&!sn[e.note]&&(sn[e.note]=1)?" · "+esc(e.note):"")+'</div></div><b class="a">'+iE$(e.a)+'</b></div>'}).join("")}
- var h='<div class="lab" style="margin:18px 0 0">Dividends coming up</div><small class="mu" style="display:block;margin-top:2px">Estimated ex-dividend dates, not pay dates.</small>'+(ALM.dv?mo:mo.slice(0,3)).map(blk).join("");
+ var h='<div class="dvc">Dividends coming up</div><small class="mu" style="display:block;margin-top:2px">Estimated ex-dividend dates, not pay dates.</small>'+(ALM.dv?mo:mo.slice(0,3)).map(blk).join("");
  if(mo.length>3)h+='<button type="button" class="btn g wide" data-nam="dv">'+(ALM.dv?"Show fewer":"Show all "+mo.length)+'</button>';return h}
 function iCU(H,DV){var td=today(),end=new Date(Date.now()+30*864e5).toISOString().slice(0,10),ev=[];
 H.forEach(function(h){if(h.inf.earnings&&h.inf.earnings>=td&&h.inf.earnings<=end)ev.push({d:h.inf.earnings,s:h.sym,k:"Earnings",c:"w",g:"Holding"})});
@@ -896,7 +896,7 @@ H.forEach(function(h){if(h.inf.earnings&&h.inf.earnings>=td&&h.inf.earnings<=end
 (S.wl||[]).forEach(function(w){var q=ST&&ST.watch&&ST.watch[w],e=q&&q.info&&q.info.earnings;if(e&&e>=td&&e<=end)ev.push({d:e,s:w,k:"Earnings",c:"w",g:"Watching"})});
 S.t.forEach(function(t){t.ls.forEach(function(x){if(x.on&&x.type=="reminder"&&x.f.event=="date"&&x.f.date&&x.f.date>=td&&x.f.date<=end)ev.push({d:x.f.date,s:t.sym,k:"Your reminder",c:"",g:"",x:x.note||""})})});
 ev.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});if(!ev.length)return'<small class="mu">Nothing in the next 30 days from your holdings, watchlist or reminders.</small>';
-return'<div class="ils">'+ev.map(function(e){var n=Math.round((new Date(e.d+"T00:00:00")-new Date(td+"T00:00:00"))/864e5);return'<div class="ilr"><div><div class="t">'+esc(e.s)+' '+iChip(e.c,e.k)+(e.g?iChip(e.g=="Holding"?"ok":"",e.g):"")+'</div><div class="m">'+esc(iFd(e.d).replace(/, \d+$/,""))+(e.x?" · "+esc(e.x):"")+'</div></div><div class="r">'+(n==0?"today":n+"d")+'</div></div>'}).join("")+'</div>'}
+return'<div class="ils">'+ev.map(function(e){var n=Math.round((new Date(e.d+"T00:00:00")-new Date(td+"T00:00:00"))/864e5);return'<div class="ilr"><div><div class="t">'+esc(e.s)+' '+iChip(e.c,e.k)+(e.g?iChip(e.g=="Holding"?"ok":"",e.g):"")+'</div><div class="m">'+esc(iFd(e.d).replace(/, \d+$/,""))+(e.x?" · "+esc(e.x):"")+'</div></div><div class="r">'+(n==0?"today":n==1?"1 day":n+" days")+'</div></div>'}).join("")+'</div>'}
 function iWF(H){var f=$("iwf"),sig=H.map(function(h){return h.sym}).join(",");if(ISIG===sig&&f.firstChild)return;ISIG=sig;if(!H.some(function(h){return h.sym==IW.sym}))IW.sym=H.length?H[0].sym:"";
 f.innerHTML='<div class="iwfm"><label>Stock<select id="iwsym">'+H.map(function(h){return'<option'+(h.sym==IW.sym?" selected":"")+'>'+esc(h.sym)+'</option>'}).join("")+'</select></label><label>Shares<input id="iwsh" type="number" inputmode="decimal" min="0" step="any" value="'+esc(IW.sh)+'"></label><label><span id="iwpl">Price</span><input id="iwpx" type="number" inputmode="decimal" min="0" step="any" value="'+esc(IW.px)+'"></label><label>Commission<input id="iwfe" type="number" inputmode="decimal" min="0" step="any" placeholder="auto" value="'+esc(IW.fee)+'"></label></div>'}
 function iWR(H){var r=$("iwr"),h=H.filter(function(x){return x.sym==IW.sym})[0];if(!h){r.innerHTML="";return}
@@ -1248,7 +1248,7 @@ function pfNote(r){var a=[];if(r.no.length)a.push("No prices through the day yet
  if(S.benches.length)a.push("Compare lines show from 1M up.");return a.length?'<p class="mu sm" style="margin:6px 0 0;text-align:center">'+a.join(" ")+'</p>':""}
 function chartHtml(SR){if(!SR.D.length)return'<div class="note">'+(SR.miss.length?"No price history yet for "+esc(SR.miss.join(", "))+". Update alerts.py in your alerts repo, then run a check.":SR.fxMiss?"Set the USD to CAD rate in the builder to chart positions in the other currency.":"Not enough history yet.")+'</div>';
  var r=rangeSlice(SR),s=skSvg(r,"Portfolio value over time");
- return'<div class="chart" id="chart">'+s+'</div><div class="read" id="read"></div>'+pfBar(SR)+tmBtn()+'<div class="lgd"><span><i class="l1"></i>'+(SR.dep?"Value with cash":"Market value")+'</span><span><i class="l2"></i>'+(r.k?pfLgd(r):"Money you put in")+'</span>'+r.bs.map(function(b,k){return'<span><i class="l3" style="border-top-color:'+BCOL[k]+'"></i>'+esc(cmpLab(b.sym))+'</span>'}).join("")+(r.k?[]:S.benches).filter(function(y){return!r.bs.some(function(b){return b.sym==y})}).map(function(y){return'<span>'+esc(cmpLab(y))+": no data yet</span>"}).join("")+'</div>'+(r.k?pfNote(r):SR.nodep?'<p class="mu sm" style="margin:6px 0 0;text-align:center">Money you put in comes from your buys and sells. Add deposits in Settings to use those instead.</p>':"")+'<div class="cmpd"></div>'}
+ return'<div class="lgd"><span><i class="l1"></i>'+(SR.dep?"Value with cash":"Market value")+'</span><span><i class="l2"></i>'+(r.k?pfLgd(r):"Money you put in")+'</span>'+r.bs.map(function(b,k){return'<span><i class="l3" style="border-top-color:'+BCOL[k]+'"></i>'+esc(cmpLab(b.sym))+'</span>'}).join("")+(r.k?[]:S.benches).filter(function(y){return!r.bs.some(function(b){return b.sym==y})}).map(function(y){return'<span>'+esc(cmpLab(y))+": no data yet</span>"}).join("")+'</div>'+'<div class="chart" id="chart">'+s+'</div><div class="read" id="read"></div>'+pfBar(SR)+tmBtn()+(r.k?pfNote(r):SR.nodep?'<p class="mu sm" style="margin:6px 0 0;text-align:center">Money you put in comes from your buys and sells. Add deposits in Settings to use those instead.</p>':"")+'<div class="cmpd"></div>'}
 function wireChart(SR){var ch=$("chart");if(!ch||!SR.D.length)return;chartFit();var r=rangeSlice(SR),n=r.D.length,pfS=skMo(r);if(MPNEXT&&PMS&&!RM())mpPf(PMS,pfS,ch);MPNEXT=false;PMS=pfS;
  var gain=r.k?r.g:r.z?r.v[n-1]-r.c[n-1]:(r.v[n-1]-r.v[0])-(r.y[n-1]-r.y[0]);function rest(){return'<div class="ifl">Gain over this range: <span class="ifn"><b class="'+sev(gain)+'">'+(HIDV?DOTV:sg$(gain))+'</b>'+(r.gs?"":ifB("g"+(r.x?"x":"")))+'</span>'+gsHtml(r,gain)+'</div>'+r.bs.map(function(b,k){var bg=(b.B[n-1]-b.B[0])-(r.y[n-1]-r.y[0]);return'<div class="bmn mu ifl">'+esc(cmpLab(b.sym))+" gain "+(HIDV?DOTV:sg$(bg))+" · you are "+(HIDV?"":(gain>=bg?"ahead by ":"behind by "))+'<span class="ifn">'+(HIDV?DOTV:i$(Math.abs(gain-bg)))+(k==r.bs.length-1?ifB("b"+(r.bs.length==1?"1":"")+(r.x?"x":"")):"")+'</span>'+'</div>'}).join("")}
  skWire(ch,r,{rest:rest,day:function(i){return skRead(r,i)}})}
@@ -2050,7 +2050,7 @@ function alWhere(a){var c=a.c,x=a.x,ty=x?x.type:"price",sg=quoteCur(tOf(a.sym))=
  if(a.multi){o.g=2;o.d=400;o.r=a.multi;o.now="";o.at="";return o}
  if(past){o.d+=1000;o.r="Already "+(up?"above":"below");o.at="Must cross "+U(c.lim)+" again";return o}
  if(pr){o.r=o.d.toFixed(1)+"% away";o.cl=o.d<=5?"amb":"";o.bar=Math.max(4,100-o.d*4)}else if(rs){o.r=ab.toFixed(0)+" point"+(ab.toFixed(0)=="1"?"":"s")+" away";o.cl=ab<=5?"amb":"";o.bar=Math.max(4,100-ab*2.5)}else{o.r="Waiting"}return o}
-function alRow(a){var w=a.w,i=S.t.indexOf(tOf(a.sym));return'<button type="button" class="nal" data-nal="'+esc(a.sym.toUpperCase())+'|'+esc(a.id)+'"><span class="nah">'+icn(a.sym,iCols[Math.max(0,i)%iCols.length])+'<span class="nam"><b>'+esc(strip(a.sym))+'</b><span class="mu">'+a.label+'</span></span><b class="nar '+w.cl+'">'+w.r+'</b></span>'+(w.bar?'<span class="nab" aria-hidden="true"><i class="'+(w.cl||"ac")+'" style="width:'+w.bar.toFixed(0)+'%"></i></span>':"")+(w.now||w.at?'<span class="naf mu"><span>'+w.now+'</span><span>'+w.at+'</span></span>':"")+(a.grp?'<span class="naf mu"><span>'+a.grp+'</span></span>':"")+'</button>'}
+function alRow(a){var w=a.w,i=S.t.indexOf(tOf(a.sym));return'<button type="button" class="nal" data-nal="'+esc(a.sym.toUpperCase())+'|'+esc(a.id)+'"><span class="nah">'+icn(a.sym,iCols[Math.max(0,i)%iCols.length])+'<span class="nam"><b>'+esc(strip(a.sym))+'</b><span class="mu">'+a.label+'</span></span>'+(w.r=="New"?'<span class="ich">New</span>':'<b class="nar '+w.cl+'">'+w.r+'</b>')+'<span class="chev2" aria-hidden="true">\u203a</span></span>'+(w.bar?'<span class="nab" aria-hidden="true"><i class="'+(w.cl||"ac")+'" style="width:'+w.bar.toFixed(0)+'%"></i></span>':"")+(w.now||w.at?'<span class="naf mu"><span>'+w.now+'</span><span>'+w.at+'</span></span>':"")+(a.grp?'<span class="naf mu"><span>'+a.grp+'</span></span>':"")+'</button>'}
 function nearCard(AL){AL.forEach(function(a){a.w=alWhere(a)});var srt=function(g){return AL.filter(function(a){return g.indexOf(a.w.g)>=0}).sort(function(a,b){return a.w.g-b.w.g||a.w.d-b.w.d})},P=srt([0,1]),O=srt([2,3,4]),more=function(k,L,n){var o=ALM[k]||L.length<=n+1;return(o?L:L.slice(0,n)).map(alRow).join("")+(L.length>n+1?'<button type="button" class="btn g wide" data-nam="'+k+'">'+(o?"Show fewer":"Show all "+L.length)+'</button>':"")};
  return'<div class="card nac"><div class="row"><h2 class="m0">Closest to going off</h2>'+(S.t.length?'<button type="button" class="btn g sm2 nap" data-ov="new">+ Alert</button>':"")+'</div>'+(P.length?more("p",P,8):'<p class="mu">'+(AL.length?"No price alerts are on.":"No alerts are switched on.")+'</p>')+(O.length?'<h3 class="nao">Other alerts</h3>'+more("o",O,5):"")+'</div>'}
 /* alNew, the + Alert on this page, is with the alert form */
@@ -2710,7 +2710,7 @@ function cfSeries(keys){var fl=[],as="",ev=[],base=[];
  return{D:D,V:V,C:C,Y:Y,X:X,as:as,miss:[]}}
 function cfChartHtml(CS){if(CS.D.length<2)return'<div class="note">Add a deposit to see a chart.</div>';
  var r=rangeSlice(CS),s=skSvg(r,"Cash over time");
- return'<div class="chart" id="chart">'+s+'</div><div class="read" id="read"></div>'+pfBar(CS)+'<div class="lgd"><span><i class="l1"></i>Cash</span><span><i class="l2"></i>'+(r.k?pfLgd(r):"Money you put in")+'</span></div>'}
+ return'<div class="lgd"><span><i class="l1"></i>Cash</span><span><i class="l2"></i>'+(r.k?pfLgd(r):"Money you put in")+'</span></div>'+'<div class="chart" id="chart">'+s+'</div><div class="read" id="read"></div>'+pfBar(CS)}
 function cfWire(CS){var ch=$("chart");if(!ch||CS.D.length<2)return;chartFit();MPNEXT=false;PMS=null;var r=rangeSlice(CS),n=r.D.length,first=r.v.findIndex(function(x){return x!=null});
  function rest(){if(first>0||first<0)return"Cash history starts on <b>"+esc(iFd(CS.as))+"</b>, the date you gave for your cash. <span class=\"mu\">Deposits go back further.</span>";var g=r.k?r.g:(r.v[n-1]-r.v[0])-(r.y[n-1]-r.y[0]);return'<div class="ifl">Gain over this range: <span class="ifn"><b class="'+sev(g)+'">'+(HIDV?DOTV:sg$(g))+'</b>'+ifB("g"+(r.x?"x":""))+'</span></div>'}
  skWire(ch,r,{rest:rest,day:function(i){return skRead(r,i)}})}
@@ -3076,7 +3076,7 @@ function dpUI(){var e=$("dpsv"),o=dpVal(),d=dpDef();if(e)e.textContent=dpSt();if
  document.addEventListener("pointermove",function(e){if(P&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>8)off()},{passive:true,capture:true});
  document.addEventListener("pointerup",function(){off(true)},true);["pointercancel","scroll"].forEach(function(t){document.addEventListener(t,function(){off()},true)})})();
 /* ---------- app version + update check ---------- */
-var APPV="2027-01-01 01:26";
+var APPV="2027-01-01 10:08";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+vTm(APPV)+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 var UPC=null,UPT=0;function updTxt(f){if(f||!UPC||Date.now()-UPT>6e4){UPT=Date.now();UPC=fetch(location.pathname+"?c="+UPT,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()});UPC.catch(function(){UPC=null})}return UPC}
 function updCheck(f){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
@@ -3338,7 +3338,79 @@ html[data-d-toastClear] body:not(.lock):has(#fbar:not([hidden])) .toast{bottom:c
 /* FIX hitSlop: invisible hit area growth so small controls reach 44pt. No visual change. Gap between neighbours is 6-8px so slop never overlaps another target. */
 html[data-d-hitSlop] .ib2,html[data-d-hitSlop] .eyb,html[data-d-hitSlop] .chips .chip,html[data-d-hitSlop] .seg button,html[data-d-hitSlop] .rg button,html[data-d-hitSlop] .rngb button,html[data-d-hitSlop] .btn.sm2,html[data-d-hitSlop] .fbar button{position:relative}
 html[data-d-hitSlop] .ib2::after,html[data-d-hitSlop] .eyb::after,html[data-d-hitSlop] .chips .chip::after,html[data-d-hitSlop] .seg button::after,html[data-d-hitSlop] .rg button::after,html[data-d-hitSlop] .rngb button::after,html[data-d-hitSlop] .btn.sm2::after,html[data-d-hitSlop] .fbar button::after{content:"";position:absolute;left:0;right:0;top:calc(-1 * max(0px,(44px - 100%) / 2));bottom:calc(-1 * max(0px,(44px - 100%) / 2))}
-html[data-d-motion] [data-ap],html[data-d-motion] button[data-ap],[data-ap],button[data-ap]{transition:none!important}html[data-d-motion] [data-ap]:active,html[data-d-motion] button[data-ap]:active:not(:disabled),[data-ap]:active,button[data-ap]:active:not(:disabled){transform:none!important;filter:none!important;opacity:1!important}</style>
+html[data-d-motion] [data-ap],html[data-d-motion] button[data-ap],[data-ap],button[data-ap]{transition:none!important}html[data-d-motion] [data-ap]:active,html[data-d-motion] button[data-ap]:active:not(:disabled),[data-ap]:active,button[data-ap]:active:not(:disabled){transform:none!important;filter:none!important;opacity:1!important}
+/* ===== look and spacing: 4, 8, 12, 16, 24 ===== */
+/* 1 two-line rows share one padding, and a card that ends in a row gives back what the row already leaves */
+.hrw{padding-top:12px;padding-bottom:12px}.nal,.ixr,.ilr,.al,.cfcr{padding-top:12px;padding-bottom:12px}.dvu{padding:12px 0}
+.card:has(>.trb:last-child,>.rail:last-child,>.nal:last-child){padding-bottom:4px}.card:has(>.dwb:last-child){padding-bottom:8px}
+.cfbk .cfl.cfb{margin-top:0;padding-bottom:0;padding-top:12px}
+/* 2 the main button of a sheet sits 16 under what is above it */
+#ovb>:last-child,#ovb>:last-child>:last-child:not(p),#qfb:has(+[hidden])>:last-child{margin-bottom:0!important}.tqs :has(+.tqf){margin-bottom:4px!important}#ovb .gp:last-child{padding-bottom:0}.tqs .prb{margin-top:16px}.tqs #lvm:empty{margin:0 0 -12px}.tsg.apls{margin-bottom:0!important}#ovb .gr:last-child,#ovb .gp>:last-child{margin-bottom:0}
+/* 3 the key of the Portfolio chart belongs under the chart */
+.pxr+.lgd{margin:24px 0 -14px}.tmw+.cmpd{margin-top:18px}
+/* 4 dividends: a number and its label are one thing */
+.dvs small.mu,.dvn small.mu{margin-top:2px}.dvm{margin-top:-6px}
+/* 5 hint text in empty boxes */
+input::placeholder,textarea::placeholder{color:var(--mu);opacity:.65;font-weight:500}
+/* 6 stock chart: the period is not part of the price scale */
+.chc .chr+.cvz{margin-top:11px}
+/* 7 */
+.itp .chip{min-height:var(--h-chip)}
+/* 8 */
+.rail{margin-top:0}
+/* 9 */
+.ow3>:last-child{text-align:right}@container (max-width:284px){.ow3>:last-child{text-align:left}}
+/* 10 tap areas are 44 real points at every text size. Nothing visible changes */
+html[data-d-hitSlop] :is(.gc button,.chs button){position:relative}
+html[data-d-hitSlop] :is(.ib2,.eyb,.chips .chip,.seg button,.rg button,.rngb button,.btn.sm2,.fbar button,.gc button,.chs button)::after{content:"";position:absolute;left:0;right:0;top:calc(-1*max(0px,(44px/var(--tz,1) - 100%)/2));bottom:calc(-1*max(0px,(44px/var(--tz,1) - 100%)/2))}
+.chc .cvl{position:relative;z-index:3}
+.wcb .btn{min-width:40px}.wcb .rm{margin-left:6px}
+/* 11 touch-ups */
+.owls .ind:first-child{border-top:0}.sth{margin:4px 0 0}.tdc b{font-size:17px}
+.stl .prv h2{display:block;padding-left:48px}.stl .prv h2 svg{position:absolute;left:0;top:50%;transform:translateY(-50%)}.stl .prv .mu.sm{margin-top:2px!important}
+.seg.tzs button{font-size:clamp(8px,3.9cqw,13px)}.dpo .rpsl+.rpsl{margin-top:8px}.cbv{min-width:100px}[data-wx=edit]{min-width:64px}
+.nao,.dvc{margin:16px 0 0;font-size:14px;font-weight:600;color:var(--mu)}small.mu.sub{margin:-6px 0 4px}
+.tqc,.tq2{gap:12px}.tqs .tqn{display:block;width:100%;text-align:right}
+.nah>.chev2{margin-left:-4px}
+
+/* ===== THE SPACING STANDARD =====
+   4  a label and its own number      8  things that act as one (buttons side by side, a small heading and its list)
+   12 items of one list               16 card edges, card to card, a card title and its content
+   24 one section to the next, and a new category inside a card */
+.card,.wl{margin-bottom:16px}.tiles:has(+.card),.cfbk:has(+.card){margin-bottom:16px}
+.tiles .tl .n{margin-top:0}.tiles .tl .s{margin-top:0}
+.card:has(+h2),.cfbk:has(+h2){margin-bottom:24px}h2:has(+.list){margin-bottom:8px}.wtool,.rg.left{margin-bottom:16px}
+.itp{margin-bottom:8px}
+/* stock page: header | chart | what you own | facts | alerts | trades */
+.in>.dets.kv{margin:16px 0}.in>.ownw{margin:0 0 16px}.in>.xsw{margin:12px 0 24px}.in>.card.chc{margin:0 0 24px}
+.cmpd,.tmw+.cmpd{margin:24px 0}.indw .cmpd{margin:24px 0 0}
+/* inside a card */
+.card>h2:not(.m0){margin-bottom:12px}.card:has(>.ils)>h2:not(.m0){margin-bottom:1px}.card:has(>small.sub)>h2:not(.m0){margin-bottom:0}.card>small.sub{margin:-1px 0 4px}.cfbk>h2:not(.m0){margin-bottom:11px}.cfbk:has(>.cfcr)>h2:not(.m0){margin-bottom:16px}
+.nao,.dvc{margin:20px 0 0}.dvu+.dvmh{margin-top:24px}.dvu{padding-bottom:0}.dvu+.btn{margin-top:16px}.dvc+small{margin-top:4px}
+.plbal{margin-bottom:4px}.plh{margin-bottom:16px}
+.stg{margin:24px 16px 8px}.owc,.ow3{margin-top:16px}.ow3{padding-top:16px}
+
+/* after the review */
+:root{--pad-tile:16px}.tiles{gap:16px}.list+.btn,.list+.btn.wide{margin-top:16px!important}
+.cfbk .cfl:not(.cfcr)+.cfb{margin-top:7px}.card>.hdr2{margin-bottom:4px}
+:is(#sin,.stn) .top2{margin-top:16px}
+.dvs{margin-bottom:12px}.plr{padding:12px 0}.card.jra{padding-top:16px;padding-bottom:16px}
+.nac>.row+p.mu{margin-top:8px}.nao+.nal,.nao+div>.nal:first-child{padding-top:8px}
+.wcm{margin-top:16px;padding-top:16px}.wcm>.mu.sm:first-child{font-size:14px;font-weight:600;margin-bottom:2px}.wcm>.wadd{margin-top:6px!important}
+.wcb{gap:8px}.wcb .rm{margin-left:4px}:is(.wadd .btn,[data-wx=edit]){min-width:72px}
+/* pop-ups */
+.tqs .tqr{margin-top:16px}.owls{margin:16px 0 12px}.tqg{margin:24px 0 12px}.tqlb{margin-bottom:8px}
+.fine{margin-bottom:12px}.tqs #dwsp{padding-bottom:12px}#dwr+.lab{margin:24px 0 8px!important}
+.tqs .tqn.tqn{margin:-17px 0 3px!important;padding:0}#ovb:has(+.tqf) .owp{padding-bottom:0}
+.gr,.gc{gap:8px}.gp{padding-top:0}label.fl{gap:8px;margin:16px 0}
+html:root .ovsub{margin:0 0 16px}.owp p.mu:has(+label.fl),#ovb p.mu.sm:has(+.seg){margin-bottom:16px}.owp p.mu:has(+p.mu){margin-bottom:12px}
+.tqs #dwr{margin-top:4px}.tqs .fine{margin-bottom:10px}#qfb .chips{padding-top:0}
+.bgo .bgl{margin:24px 0 8px}.bgb{gap:8px}.bgb+.bgh{margin-top:12px!important}.iwfm{gap:12px}
+.cb,.bal{padding-top:8px;padding-bottom:8px}.ovh+p.mu.m0{margin-top:4px}
+.owp p.mu+p.mu{margin-top:12px}#lvm~p.mu{margin-top:12px}.owp p.mu.sm:first-child:not(:last-child){margin-bottom:16px}
+.card>.btn.wide+small.mu{margin-top:10px}
+.tqc label{row-gap:3px}.tsn{padding-left:14px;padding-right:14px}
+</style>
 <script id="design-protos">
 /* ===== DESIGN PROTOTYPES. Each block is switched by DF.<flag> (see DESIGN at the top of the first script). ===== */
 (function(){
